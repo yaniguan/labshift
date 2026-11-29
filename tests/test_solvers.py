@@ -227,6 +227,7 @@ def test_greedy_and_repair_respect_robot_arm_transfer_time() -> None:
 
 @pytest.mark.parametrize(("preset", "seed"), [("small", 0), ("small", 1), ("medium", 1101), ("medium", 1104)])
 def test_cpsat_small_and_medium_feasible_and_valid_bounds(preset: str, seed: int) -> None:
+    pytest.importorskip("ortools")
     from labshift.cpsat import solve_cpsat
 
     inst = generate_instance(preset=preset, seed=seed)
@@ -249,6 +250,7 @@ def test_cpsat_small_and_medium_feasible_and_valid_bounds(preset: str, seed: int
 
 
 def test_cpsat_respects_tight_max_wait_where_greedy_violates() -> None:
+    pytest.importorskip("ortools")
     from labshift.cpsat import solve_cpsat
 
     inst = Instance(
@@ -285,6 +287,7 @@ def test_cpsat_respects_tight_max_wait_where_greedy_violates() -> None:
 
 
 def test_cpsat_reports_infeasible_on_impossible_deadline_and_soft_deadlines() -> None:
+    pytest.importorskip("ortools")
     from labshift.cpsat import solve_cpsat
 
     inst = Instance(
@@ -313,6 +316,7 @@ def test_cpsat_reports_infeasible_on_impossible_deadline_and_soft_deadlines() ->
 
 
 def test_cpsat_tie_break_flow_deterministic_on_small_00() -> None:
+    pytest.importorskip("ortools")
     from labshift.cpsat import solve_cpsat
 
     inst = Instance.load_json(REPO_ROOT / "benchmarks" / "small_00.json")
@@ -329,6 +333,7 @@ def test_cpsat_tie_break_flow_deterministic_on_small_00() -> None:
 
 
 def test_cpsat_preserves_best_bound_on_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("ortools")
     from ortools.sat.python import cp_model
 
     import labshift.cpsat as cpsat_mod
@@ -360,6 +365,7 @@ def test_cpsat_preserves_best_bound_on_unknown(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_cpsat_respects_transfer_time_and_robot_arm() -> None:
+    pytest.importorskip("ortools")
     from labshift.cpsat import solve_cpsat
 
     inst = Instance(
@@ -579,6 +585,7 @@ def test_greedy_repair_source_blocking_and_setup_batching() -> None:
 
 
 def test_cpsat_source_blocking_and_sequence_dependent_setup_times() -> None:
+    pytest.importorskip("ortools")
     from labshift.cpsat import solve_cpsat
 
     # 1. Source-station blocking + transit_matrix + same-pool skip
@@ -659,6 +666,7 @@ def test_cpsat_source_blocking_and_sequence_dependent_setup_times() -> None:
 
 
 def test_cpsat_overnight_120_jobs_tight_horizon_partial_hints_and_flow_scale() -> None:
+    pytest.importorskip("ortools")
     from labshift.cpsat import (
         MAX_MONOLITHIC_FLOW_SCALE,
         compute_horizon_upper_bound,

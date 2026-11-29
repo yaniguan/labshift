@@ -16,6 +16,13 @@ from labshift.bench import (
 )
 from labshift.bounds import makespan_lower_bound, makespan_lower_bound_components
 from labshift.checker import CheckResult, Violation, check_schedule
+from labshift.fast_rollout import (
+    BatchedRolloutResult,
+    LiveRepairResult,
+    batched_priority_rollout,
+    repair_live_instrument_delay,
+    solve_batched_rollout,
+)
 from labshift.gantt import render_gantt
 from labshift.generator import (
     DEFAULT_SUITE_PRESETS,
@@ -65,16 +72,19 @@ __all__ = [
     "SOLVER_CHOICES",
     "STEPBOT_TIP_ACTION_SECONDS",
     "SUPPORTED_STEPBOT_STEP_TYPES",
+    "BatchedRolloutResult",
     "BenchRow",
     "CheckResult",
     "Instance",
     "Job",
+    "LiveRepairResult",
     "Metrics",
     "Operation",
     "PresetConfig",
     "Schedule",
     "ScheduledOp",
     "Violation",
+    "batched_priority_rollout",
     "check_schedule",
     "collect_instance_paths",
     "compute_horizon_upper_bound",
@@ -93,7 +103,9 @@ __all__ = [
     "makespan_lower_bound",
     "makespan_lower_bound_components",
     "render_gantt",
+    "repair_live_instrument_delay",
     "run_benchmark",
+    "solve_batched_rollout",
     "solve_cpsat",
     "solve_greedy",
     "solve_greedy_repair",

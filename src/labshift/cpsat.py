@@ -14,6 +14,7 @@ except ImportError as exc:
 
 from labshift.bounds import makespan_lower_bound
 from labshift.checker import CheckResult, check_schedule
+from labshift.fast_rollout import _assign_nominal_units, batched_priority_rollout
 from labshift.greedy import (
     _has_infeasible_capacity,
     _run_coupled_pass,
@@ -269,6 +270,8 @@ def solve_cpsat(
     hard_deadlines: bool = True,
     tardiness_weight: int = 10,
     fixed_ops: dict[tuple[str, int], tuple[int, int]] | None = None,
+    warm_start: bool | Schedule = True,
+    rollout_batch_size: int = 256,
 ) -> Schedule:
     """Solve an instance using OR-Tools CP-SAT interval, cumulative, and circuit constraints.
 
@@ -325,28 +328,55 @@ def solve_cpsat(
             best_bound=None,
         )
 
-    # Heuristic warm-start for tight horizon computation and full/partial solver hints.
-    hint_sched = solve_greedy(instance)
-    hint_check = check_schedule(instance, hint_sched)
-    hint_valid = (
-        hint_check.feasible
-        if hard_deadlines
-        else (
-            bool(hint_sched.ops)
-            and all(v.kind == "deadline" for v in hint_check.violations)
-        )
-    )
-    if not hint_valid:
-        hint_sched = solve_greedy_repair(instance)
-        hint_check = check_schedule(instance, hint_sched)
-        hint_valid = (
-            hint_check.feasible
+    # Batched-256 parallel rollout warm-start for tight horizon bounds and AddHint injection.
+    def _is_hint_valid(sch: Schedule, chk: CheckResult) -> bool:
+        return (
+            chk.feasible
             if hard_deadlines
-            else (
-                bool(hint_sched.ops)
-                and all(v.kind == "deadline" for v in hint_check.violations)
-            )
+            else (bool(sch.ops) and all(v.kind == "deadline" for v in chk.violations))
         )
+
+    if warm_start is False:
+        hint_sched = Schedule(
+            instance_name=instance.name,
+            solver="cold",
+            ops=(),
+            status="UNKNOWN",
+        )
+        hint_check = CheckResult(feasible=False, violations=())
+        hint_valid = False
+    elif isinstance(warm_start, Schedule):
+        hint_sched = warm_start
+        hint_check = check_schedule(instance, hint_sched)
+        hint_valid = _is_hint_valid(hint_sched, hint_check)
+    elif fixed_ops:
+        hint_sched = solve_greedy(instance)
+        hint_check = check_schedule(instance, hint_sched)
+        hint_valid = _is_hint_valid(hint_sched, hint_check)
+    else:
+        n_ops_tot = max(1, instance.total_operations)
+        eff_batch = (
+            min(max(1, int(rollout_batch_size)), 16)
+            if n_ops_tot > 200
+            else min(max(1, int(rollout_batch_size)), 128)
+        )
+        hint_sched = batched_priority_rollout(
+            instance,
+            batch_size=eff_batch,
+            seed=0 if seed is None else seed,
+            allow_second_wave=False,
+        ).schedule
+        hint_check = check_schedule(instance, hint_sched)
+        hint_valid = _is_hint_valid(hint_sched, hint_check)
+        if not hint_valid:
+            rep_sched = solve_greedy_repair(instance)
+            rep_check = check_schedule(instance, rep_sched)
+            rep_valid = _is_hint_valid(rep_sched, rep_check)
+            if rep_valid or len(rep_check.violations) < len(hint_check.violations):
+                hint_sched = rep_sched
+                hint_check = rep_check
+                hint_valid = rep_valid
+
     if fixed_ops:
         hint_by_k = hint_sched.by_key()
         if any(
@@ -355,7 +385,7 @@ def solve_cpsat(
         ):
             hint_valid = False
 
-    if fixed_ops:
+    if fixed_ops or warm_start is False:
         horizon = _sequential_fallback_horizon(instance)
     else:
         horizon = compute_horizon_upper_bound(
@@ -653,11 +683,13 @@ def solve_cpsat(
         end_bounds,
         hard_deadlines=hard_deadlines,
     )
-    if hint_job_ids and not fixed_ops:
+    if hint_job_ids and not fixed_ops and warm_start is not False:
         hint_by_key = hint_sched.by_key()
+        unit_hints = _assign_nominal_units(instance, hint_sched) if unit_pres else {}
         for job in instance.jobs:
             if job.job_id not in hint_job_ids:
                 continue
+            m_j = len(job.ops)
             for idx, op in enumerate(job.ops):
                 key = (job.job_id, idx)
                 sop = hint_by_key[key]
@@ -666,6 +698,15 @@ def solve_cpsat(
                 if key in arm_starts:
                     eff_t = instance.effective_transfer_time(job.ops[idx - 1].instrument, op)
                     model.add_hint(arm_starts[key], sop.start - eff_t)
+                rdur_var = res_durs.get(key)
+                if isinstance(rdur_var, cp_model.IntVar) and idx + 1 < m_j:
+                    next_sop = hint_by_key[(job.job_id, idx + 1)]
+                    eff_nt = instance.effective_transfer_time(op.instrument, job.ops[idx + 1])
+                    model.add_hint(rdur_var, max(op.duration, (next_sop.start - eff_nt) - sop.start))
+                if key in unit_pres:
+                    u_h = unit_hints.get(key, 0)
+                    for u_i, p_var in enumerate(unit_pres[key]):
+                        model.add_hint(p_var, 1 if u_i == u_h else 0)
 
         all_jobs_hinted = hint_valid and len(hint_job_ids) == sum(
             1 for j in instance.jobs if j.ops
