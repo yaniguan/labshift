@@ -292,12 +292,15 @@ def solve_lns(
     time_limit: float = 2.0,
     *,
     seed: int | None = 0,
+    warm_start: bool | Schedule = True,
+    warm_start_batch_size: int = 256,
 ) -> Schedule:
     """Solve an instance with pure-stdlib Iterated Greedy & Large Neighborhood Search (LNS).
 
     Combines:
-      1. Warm-start portfolio from ``solve_greedy_repair`` and deterministic job-order rules
-         (EDF, minimum slack, release order, LPT, SPT).
+      1. Warm-start portfolio from ``batched_priority_rollout`` (``K = 256`` parallel
+         priority/tie-break rollouts) alongside ``solve_greedy_repair`` and deterministic
+         job-order rules (EDF, minimum slack, release order, LPT).
       2. Violation-directed Ruiz-Stuetzle Destroy-and-Best-Insertion over job permutations to
          untangle tight planted ``max_wait`` and ``deadline`` bottlenecks without C++ solvers.
       3. Critical-path job destruction/reinsertion and biased segment-priority neighborhood
@@ -337,10 +340,52 @@ def solve_lns(
     pre = _precompute(instance)
     n_jobs = len(pre.nonempty_ids)
 
-    # 1. Evaluate greedy_repair baseline
-    rep_sched = solve_greedy_repair(instance)
-    best_ops: tuple[ScheduledOp, ...] = rep_sched.ops
-    best_score, best_feasible, best_ms = _score_candidate(instance, best_ops)
+    # 1. Evaluate batched-256 parallel rollout warm-start (and greedy_repair fallback)
+    elite_orders_ws: tuple[tuple[str, ...], ...] = ()
+    if isinstance(warm_start, Schedule):
+        best_ops: tuple[ScheduledOp, ...] = warm_start.ops
+        best_score, best_feasible, best_ms = _score_candidate(instance, best_ops)
+        if not best_feasible:
+            rep_sched = solve_greedy_repair(instance)
+            rep_sc, rep_feas, rep_ms = _score_candidate(instance, rep_sched.ops)
+            if rep_sc < best_score:
+                best_ops, best_score, best_feasible, best_ms = (
+                    rep_sched.ops,
+                    rep_sc,
+                    rep_feas,
+                    rep_ms,
+                )
+    elif warm_start:
+        from labshift.fast_rollout import batched_priority_rollout
+
+        eff_ws_batch = min(
+            max(16, int(warm_start_batch_size)),
+            64 if time_limit <= 1.2 else 256,
+        )
+        roll_res = batched_priority_rollout(
+            instance,
+            batch_size=eff_ws_batch,
+            seed=0 if seed is None else seed,
+            top_k_orders=6,
+            allow_second_wave=False,
+        )
+        elite_orders_ws = roll_res.elite_job_orders
+        best_ops = roll_res.schedule.ops
+        best_score, best_feasible, best_ms = _score_candidate(instance, best_ops)
+        if not best_feasible:
+            rep_sched = solve_greedy_repair(instance)
+            rep_sc, rep_feas, rep_ms = _score_candidate(instance, rep_sched.ops)
+            if rep_sc < best_score:
+                best_ops, best_score, best_feasible, best_ms = (
+                    rep_sched.ops,
+                    rep_sc,
+                    rep_feas,
+                    rep_ms,
+                )
+    else:
+        rep_sched = solve_greedy_repair(instance)
+        best_ops = rep_sched.ops
+        best_score, best_feasible, best_ms = _score_candidate(instance, best_ops)
 
     if best_feasible and best_ms <= lb:
         return Schedule(
@@ -369,7 +414,7 @@ def solve_lns(
         dl = pre.job_map[jid].deadline
         return dl if dl is not None else fallback
 
-    seed_orders: list[list[str]] = [
+    seed_orders: list[list[str]] = [list(ord_t) for ord_t in elite_orders_ws] + [
         sorted(
             pre.nonempty_ids,
             key=lambda jid: (

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from labshift.checker import check_schedule
+from labshift.fast_rollout import solve_batched_rollout
 from labshift.greedy import solve_greedy, solve_greedy_repair
 from labshift.lns import solve_lns
 from labshift.metrics import Metrics, compute_metrics
@@ -30,6 +31,7 @@ _PRESET_ORDER = {
 SOLVER_CHOICES: tuple[str, ...] = (
     "greedy",
     "greedy_repair",
+    "batched_rollout",
     "lns",
     "cpsat",
     "pyjobshop",
@@ -142,6 +144,11 @@ def solve_instance(
         return solve_greedy(instance)
     if solver == "greedy_repair":
         return solve_greedy_repair(instance)
+    if solver == "batched_rollout":
+        return solve_batched_rollout(
+            instance,
+            seed=0 if seed is None else seed,
+        )
     if solver == "lns":
         return solve_lns(
             instance,

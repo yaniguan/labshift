@@ -52,5 +52,5 @@ python_version = "3.11"
 warn_unused_configs = true
 
 [[tool.mypy.overrides]]
-module = ["ortools.*", "pyjobshop.*"]
+module = ["ortools.*", "pyjobshop.*", "numpy.*", "torch.*"]
 ignore_missing_imports = true
