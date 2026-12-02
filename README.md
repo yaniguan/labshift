@@ -124,6 +124,33 @@ python scripts/fetch_open_benchmarks.py --time-limit 2.0
   - `mix` (`15 + 6 * reps` s on `liquid_handler`, supporting `reps`, `repetitions`, and `cycles`)
   - `dilution_series` (`60 + 15 * n + 6 * max(0, n - 1) * mix_reps` s on `liquid_handler`)
 
+## Time Padding, Robot Duty Cycle & Training Trajectories
+
+Most wall-clock time in a wet-lab protocol is passive (incubation, centrifugation, reads), so a
+single protocol keeps the liquid handler busy only a few percent of the time. `labshift` now
+makes the padding that interleaving needs explicit and measures what it buys:
+
+- `labshift.padding.apply_time_padding(instance, TimePaddingPolicy(...))` returns a padded copy
+  plus a `PaddingReport`:
+  - **tight windows** (substrate/TMB development, trypsinization, heat shock, fixation, quench,
+    lysis, enzymatic digestion, or explicit `critical_ops`): the timed hold must start right
+    after the op that starts its clock and its successor must follow within `tight_slack`
+    minutes, so every solver reserves the liquid handler at the deadline;
+  - **ramps**: instrument transition minutes are added to durations (default centrifuge `+2`,
+    incubator door-open recovery `+1`, thermocycler `+5`);
+  - **flexible holds** (coat/block, cold hold, overnight, equilibration): the successor's
+    `max_wait` is relaxed so the hold becomes a buffer other protocols can use.
+- `labshift.trajectory.duty_cycle_report(instance, schedule)` reports hands-on vs passive minutes,
+  robot duty cycle (interleaved and serial), per-job idle wait, and throughput speed-up versus a
+  one-protocol-at-a-time baseline.
+- `labshift.trajectory.schedule_to_trajectory(...)` exports a `protocol-trajectory/v1` record
+  (time-ordered events + compact text) that `labbench-posttrain` and `YLM` pack with
+  `cu_seqlens` for sequence-model training.
+
+```bash
+labshift trajectory benchmarks/small_00.json --solver greedy_repair --out runs/trajectories.jsonl
+```
+
 ## Benchmark Results
 
 All tables below were measured on **2026-11-26** on an **AMD Ryzen AI 7 PRO 350** CPU (Python 3.11.15, `ortools 9.15.6755`, `pyjobshop 0.0.9`).

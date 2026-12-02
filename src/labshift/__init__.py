@@ -46,6 +46,12 @@ from labshift.models import (
     Schedule,
     ScheduledOp,
 )
+from labshift.padding import (
+    PaddingReport,
+    TimePaddingPolicy,
+    apply_time_padding,
+    classify_operation,
+)
 from labshift.protocol import (
     STEPBOT_TIP_ACTION_SECONDS,
     SUPPORTED_STEPBOT_STEP_TYPES,
@@ -55,6 +61,7 @@ from labshift.protocol import (
     job_from_stepbot_spec,
     load_protocol_steps,
 )
+from labshift.trajectory import duty_cycle_report, schedule_to_trajectory, serial_makespan
 
 if TYPE_CHECKING:
     from labshift.cpsat import compute_horizon_upper_bound, solve_cpsat
@@ -63,6 +70,13 @@ if TYPE_CHECKING:
 __version__ = "0.1.0"
 
 __all__ = [
+    "PaddingReport",
+    "TimePaddingPolicy",
+    "apply_time_padding",
+    "classify_operation",
+    "duty_cycle_report",
+    "schedule_to_trajectory",
+    "serial_makespan",
     "BASELINE_INSTRUMENTS",
     "DEFAULT_SUITE_PRESETS",
     "INSTRUMENTS",
