@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from labshift.checker import check_schedule
+from labshift.feasibility import structural_infeasibilities
 from labshift.greedy import _PoolTracker, solve_greedy_repair
 from labshift.models import Instance, Job, Operation, Schedule, ScheduledOp
 
@@ -360,6 +361,8 @@ def generate_planted_instance(
 
 def _is_verified_feasible(instance: Instance) -> bool:
     """Return True if a feasible schedule can be verified via greedy_repair or CP-SAT."""
+    if structural_infeasibilities(instance):
+        return False
     rep_sched = solve_greedy_repair(instance)
     if check_schedule(instance, rep_sched).feasible:
         return True
