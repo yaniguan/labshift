@@ -1,0 +1,323 @@
+29-07-2025 10:06:18 - INFO - Initialized new optimizer
+29-07-2025 10:06:19 - INFO - Mapped movement 6 x 6
+29-07-2025 10:06:19 - INFO - Command sent: @M1
+29-07-2025 10:06:21 - INFO - Command sent: $E1,Y130000
+29-07-2025 10:06:30 - INFO - RUN 1 x 1
+29-07-2025 10:06:30 - INFO - Command sent: @M1
+29-07-2025 10:06:32 - INFO - Command sent: $E1,X0
+29-07-2025 10:06:47 - INFO - Command sent: @M1
+29-07-2025 10:06:49 - INFO - Command sent: $E2,Z-113300
+29-07-2025 10:07:02 - INFO - New experiment is being planned...
+29-07-2025 10:07:02 - INFO - Optimization Variable Values: Ni 0.237 M, Fe 0.0464 M, i_dep 7.2 mA/cm�, t_dep 463 s
+29-07-2025 10:07:02 - INFO - Water: 35.829 mL, Ni: 28.464 mL & Fe: 55.707 mL
+29-07-2025 10:07:02 - INFO - Water parts: [35.829, 0, 0]
+29-07-2025 10:07:02 - INFO - Ni parts: [28.464, 0, 0]
+29-07-2025 10:07:02 - INFO - Fe parts: [40, 15.707, 0]
+29-07-2025 10:07:02 - INFO - Deposition script updated successfully with i (mA/cm2) = -7.186972920582228 -> (-2.57 mA transformed to -2570u), t = 463
+29-07-2025 10:07:02 - INFO - Starting withdrawal of 35.829 mL at 100 mL/min
+29-07-2025 10:07:02 - INFO - Starting withdrawal of 40 mL at 100 mL/min
+29-07-2025 10:07:02 - INFO - Starting withdrawal of 28.464 mL at 100 mL/min
+29-07-2025 10:07:20 - INFO - Withdrawal finished
+29-07-2025 10:07:24 - INFO - Withdrawal finished
+29-07-2025 10:07:27 - INFO - Withdrawal finished
+29-07-2025 10:07:27 - INFO - Starting infusion of 35.829 mL at 100 mL/min
+29-07-2025 10:07:49 - INFO - Infusion finished
+29-07-2025 10:07:50 - INFO - Starting infusion of 40 mL at 100 mL/min
+29-07-2025 10:08:14 - INFO - Infusion finished
+29-07-2025 10:08:14 - INFO - Starting infusion of 28.464 mL at 100 mL/min
+29-07-2025 10:08:32 - INFO - Infusion finished
+29-07-2025 10:08:32 - INFO - Starting withdrawal of 15.707 mL at 100 mL/min
+29-07-2025 10:08:42 - INFO - Withdrawal finished
+29-07-2025 10:08:43 - INFO - Starting infusion of 15.707 mL at 100 mL/min
+29-07-2025 10:08:52 - INFO - Infusion finished
+29-07-2025 10:08:53 - INFO - Starting withdrawal of 40 mL at 100 mL/min
+29-07-2025 10:08:53 - INFO - Starting withdrawal of 40 mL at 100 mL/min
+29-07-2025 10:09:18 - INFO - Withdrawal finished
+29-07-2025 10:09:18 - INFO - Withdrawal finished
+29-07-2025 10:09:18 - INFO - Starting mixing of 40 mL at 40 mL/min
+29-07-2025 10:09:18 - INFO - Starting mixing of 40 mL at 40 mL/min
+29-07-2025 10:10:18 - INFO - Mixing finished
+29-07-2025 10:10:18 - INFO - Mixing finished
+29-07-2025 10:10:19 - INFO - Starting withdrawal of 45 mL at 100 mL/min
+29-07-2025 10:10:19 - INFO - Starting withdrawal of 45 mL at 100 mL/min
+29-07-2025 10:10:46 - INFO - Withdrawal finished
+29-07-2025 10:10:46 - INFO - Withdrawal finished
+29-07-2025 10:10:47 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:10:47 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:11:09 - INFO - Infusion finished
+29-07-2025 10:11:09 - INFO - Infusion finished
+29-07-2025 10:11:10 - INFO - Starting withdrawal of 15 mL at 100 mL/min
+29-07-2025 10:11:10 - INFO - Starting withdrawal of 15 mL at 100 mL/min
+29-07-2025 10:11:19 - INFO - Withdrawal finished
+29-07-2025 10:11:19 - INFO - Withdrawal finished
+29-07-2025 10:11:20 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:11:20 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:11:43 - INFO - Infusion finished
+29-07-2025 10:11:43 - INFO - Infusion finished
+29-07-2025 10:11:43 - INFO - Starting withdrawal of 60.0 mL at 100 mL/min
+29-07-2025 10:12:19 - INFO - Withdrawal finished
+29-07-2025 10:12:20 - INFO - Starting infusion of 60.0 mL at 100 mL/min
+29-07-2025 10:12:56 - INFO - Infusion finished
+29-07-2025 10:12:56 - INFO - Starting withdrawal of 60.0 mL at 100 mL/min
+29-07-2025 10:13:32 - INFO - Withdrawal finished
+29-07-2025 10:13:33 - INFO - Starting infusion of 60.0 mL at 100 mL/min
+29-07-2025 10:14:09 - INFO - Infusion finished
+29-07-2025 10:14:10 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 10:14:10 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 10:14:46 - INFO - Withdrawal finished
+29-07-2025 10:14:46 - INFO - Withdrawal finished
+29-07-2025 10:14:46 - INFO - Connected to EmStat
+29-07-2025 10:14:46 - INFO - Sending MethodSCRIPT
+29-07-2025 10:14:46 - INFO - Waiting for results
+29-07-2025 10:22:29 - INFO - Deposition CSV saved for CELL1
+29-07-2025 10:22:30 - INFO - Deposition CSV saved for CELL2
+29-07-2025 10:22:30 - INFO - Deposition Plot saved for CELL1
+29-07-2025 10:22:30 - INFO - Deposition Stats saved for CELL1
+29-07-2025 10:22:30 - INFO - Deposition Plot saved for CELL2
+29-07-2025 10:22:30 - INFO - Deposition Stats saved for CELL2
+29-07-2025 10:22:31 - INFO - Starting infusion of 60 mL at 80 mL/min
+29-07-2025 10:22:31 - INFO - Starting infusion of 60 mL at 80 mL/min
+29-07-2025 10:23:16 - INFO - Infusion finished
+29-07-2025 10:23:16 - INFO - Infusion finished
+29-07-2025 10:23:16 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 10:23:47 - INFO - Withdrawal finished
+29-07-2025 10:23:47 - INFO - Starting infusion of 50 mL at 100 mL/min
+29-07-2025 10:24:18 - INFO - Infusion finished
+29-07-2025 10:24:18 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 10:24:18 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 10:24:48 - INFO - Withdrawal finished
+29-07-2025 10:24:49 - INFO - Withdrawal finished
+29-07-2025 10:24:49 - INFO - Starting infusion of 50 mL at 80 mL/min
+29-07-2025 10:24:49 - INFO - Starting infusion of 50 mL at 80 mL/min
+29-07-2025 10:25:27 - INFO - Infusion finished
+29-07-2025 10:25:27 - INFO - Infusion finished
+29-07-2025 10:25:27 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 10:26:04 - INFO - Withdrawal finished
+29-07-2025 10:26:04 - INFO - Starting infusion of 60 mL at 100 mL/min
+29-07-2025 10:26:40 - INFO - Infusion finished
+29-07-2025 10:26:41 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 10:27:17 - INFO - Withdrawal finished
+29-07-2025 10:27:17 - INFO - Starting infusion of 60 mL at 100 mL/min
+29-07-2025 10:27:54 - INFO - Infusion finished
+29-07-2025 10:27:54 - INFO - Starting withdrawal of 45 mL at 100 mL/min
+29-07-2025 10:27:54 - INFO - Starting withdrawal of 45 mL at 100 mL/min
+29-07-2025 10:28:21 - INFO - Withdrawal finished
+29-07-2025 10:28:22 - INFO - Withdrawal finished
+29-07-2025 10:28:22 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:28:22 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:28:45 - INFO - Infusion finished
+29-07-2025 10:28:45 - INFO - Infusion finished
+29-07-2025 10:28:45 - INFO - Starting withdrawal of 15 mL at 100 mL/min
+29-07-2025 10:28:45 - INFO - Starting withdrawal of 15 mL at 100 mL/min
+29-07-2025 10:28:55 - INFO - Withdrawal finished
+29-07-2025 10:28:55 - INFO - Withdrawal finished
+29-07-2025 10:28:55 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:28:55 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:29:18 - INFO - Infusion finished
+29-07-2025 10:29:18 - INFO - Infusion finished
+29-07-2025 10:29:33 - INFO - Connected to EmStat
+29-07-2025 10:29:33 - INFO - Sending MethodSCRIPT
+29-07-2025 10:29:33 - INFO - Waiting for results
+29-07-2025 10:39:20 - INFO - Impedance CSV saved for CELL1
+29-07-2025 10:39:20 - INFO - Impedance & Phase Plot saved for CELL1
+29-07-2025 10:39:34 - INFO - Impedance CSV saved for CELL2
+29-07-2025 10:39:34 - INFO - Impedance & Phase Plot saved for CELL2
+29-07-2025 10:39:34 - INFO - Connected to EmStat
+29-07-2025 10:39:34 - INFO - Sending MethodSCRIPT
+29-07-2025 10:39:34 - INFO - Waiting for results
+29-07-2025 10:42:04 - INFO - LPR CSV saved for CELL1
+29-07-2025 10:42:04 - INFO - LPR Stats saved for CELL1
+29-07-2025 10:42:05 - INFO - LPR Plot saved for CELL1
+29-07-2025 10:42:05 - INFO - LPR CSV saved for CELL2
+29-07-2025 10:42:05 - INFO - LPR Stats saved for CELL2
+29-07-2025 10:42:05 - INFO - LPR Plot saved for CELL2
+29-07-2025 10:42:05 - INFO - Mean (Ohm): 543.2
+29-07-2025 10:42:05 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 10:42:35 - INFO - Withdrawal finished
+29-07-2025 10:42:36 - INFO - Starting infusion of 50 mL at 100 mL/min
+29-07-2025 10:43:06 - INFO - Infusion finished
+29-07-2025 10:43:07 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 10:43:37 - INFO - Withdrawal finished
+29-07-2025 10:43:37 - INFO - Starting infusion of 50 mL at 100 mL/min
+29-07-2025 10:44:08 - INFO - Infusion finished
+29-07-2025 10:44:08 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 10:44:08 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 10:44:39 - INFO - Withdrawal finished
+29-07-2025 10:44:39 - INFO - Withdrawal finished
+29-07-2025 10:44:39 - INFO - Starting infusion of 50 mL at 80 mL/min
+29-07-2025 10:44:39 - INFO - Starting infusion of 50 mL at 80 mL/min
+29-07-2025 10:45:17 - INFO - Infusion finished
+29-07-2025 10:45:17 - INFO - Infusion finished
+29-07-2025 10:45:18 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 10:45:18 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 10:45:54 - INFO - Withdrawal finished
+29-07-2025 10:45:54 - INFO - Withdrawal finished
+29-07-2025 10:45:54 - INFO - Starting infusion of 60 mL at 100 mL/min
+29-07-2025 10:45:54 - INFO - Starting infusion of 60 mL at 100 mL/min
+29-07-2025 10:46:31 - INFO - Infusion finished
+29-07-2025 10:46:31 - INFO - Infusion finished
+29-07-2025 10:47:16 - INFO - RUN 1 x 1: COMPLETED
+29-07-2025 10:47:16 - INFO - Predicted Resistance Ratio: -1 (n/ref)
+29-07-2025 10:47:16 - INFO - Actual Resistance Ratio: 0.307 (n/ref)
+29-07-2025 10:47:17 - INFO - Combined Linear Plot saved
+29-07-2025 10:47:17 - INFO - Combined Linear Plot saved
+29-07-2025 10:47:17 - INFO - Combined Linear Plot saved
+29-07-2025 10:47:17 - INFO - Combined Log Plot saved
+29-07-2025 10:47:17 - INFO - Command sent: @M1
+29-07-2025 10:47:19 - INFO - Command sent: $E2,Z0
+29-07-2025 10:47:27 - INFO - RUN 2 x 1
+29-07-2025 10:47:27 - INFO - Command sent: @M1
+29-07-2025 10:47:29 - INFO - Command sent: $E1,X130000
+29-07-2025 10:47:38 - INFO - Command sent: @M1
+29-07-2025 10:47:40 - INFO - Command sent: $E2,Z-113300
+29-07-2025 10:47:54 - INFO - New experiment is being planned...
+29-07-2025 10:47:54 - INFO - Optimization Variable Values: Ni 0.257 M, Fe 0.0469 M, i_dep 9.6 mA/cm�, t_dep 280 s
+29-07-2025 10:47:54 - INFO - Water: 32.969 mL, Ni: 30.799 mL & Fe: 56.232 mL
+29-07-2025 10:47:54 - INFO - Water parts: [32.969, 0, 0]
+29-07-2025 10:47:54 - INFO - Ni parts: [30.799, 0, 0]
+29-07-2025 10:47:54 - INFO - Fe parts: [40, 16.232, 0]
+29-07-2025 10:47:54 - INFO - Deposition script updated successfully with i (mA/cm2) = -9.574610349554103 -> (-3.43 mA transformed to -3430u), t = 280
+29-07-2025 10:47:54 - INFO - Starting withdrawal of 32.969 mL at 100 mL/min
+29-07-2025 10:47:54 - INFO - Starting withdrawal of 40 mL at 100 mL/min
+29-07-2025 10:47:54 - INFO - Starting withdrawal of 30.799 mL at 100 mL/min
+29-07-2025 10:48:12 - INFO - Withdrawal finished
+29-07-2025 10:48:14 - INFO - Withdrawal finished
+29-07-2025 10:48:18 - INFO - Withdrawal finished
+29-07-2025 10:48:18 - INFO - Starting infusion of 32.969 mL at 100 mL/min
+29-07-2025 10:48:38 - INFO - Infusion finished
+29-07-2025 10:48:39 - INFO - Starting infusion of 40 mL at 100 mL/min
+29-07-2025 10:49:03 - INFO - Infusion finished
+29-07-2025 10:49:04 - INFO - Starting infusion of 30.799 mL at 100 mL/min
+29-07-2025 10:49:23 - INFO - Infusion finished
+29-07-2025 10:49:23 - INFO - Starting withdrawal of 16.232 mL at 100 mL/min
+29-07-2025 10:49:33 - INFO - Withdrawal finished
+29-07-2025 10:49:34 - INFO - Starting infusion of 16.232 mL at 100 mL/min
+29-07-2025 10:49:44 - INFO - Infusion finished
+29-07-2025 10:49:45 - INFO - Starting withdrawal of 40 mL at 100 mL/min
+29-07-2025 10:49:45 - INFO - Starting withdrawal of 40 mL at 100 mL/min
+29-07-2025 10:50:09 - INFO - Withdrawal finished
+29-07-2025 10:50:09 - INFO - Withdrawal finished
+29-07-2025 10:50:10 - INFO - Starting mixing of 40 mL at 40 mL/min
+29-07-2025 10:50:10 - INFO - Starting mixing of 40 mL at 40 mL/min
+29-07-2025 10:51:10 - INFO - Mixing finished
+29-07-2025 10:51:10 - INFO - Mixing finished
+29-07-2025 10:51:11 - INFO - Starting withdrawal of 45 mL at 100 mL/min
+29-07-2025 10:51:11 - INFO - Starting withdrawal of 45 mL at 100 mL/min
+29-07-2025 10:51:38 - INFO - Withdrawal finished
+29-07-2025 10:51:38 - INFO - Withdrawal finished
+29-07-2025 10:51:38 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:51:38 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:52:01 - INFO - Infusion finished
+29-07-2025 10:52:01 - INFO - Infusion finished
+29-07-2025 10:52:02 - INFO - Starting withdrawal of 15 mL at 100 mL/min
+29-07-2025 10:52:02 - INFO - Starting withdrawal of 15 mL at 100 mL/min
+29-07-2025 10:52:11 - INFO - Withdrawal finished
+29-07-2025 10:52:11 - INFO - Withdrawal finished
+29-07-2025 10:52:11 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:52:12 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 10:52:34 - INFO - Infusion finished
+29-07-2025 10:52:34 - INFO - Infusion finished
+29-07-2025 10:52:34 - INFO - Starting withdrawal of 60.0 mL at 100 mL/min
+29-07-2025 10:53:11 - INFO - Withdrawal finished
+29-07-2025 10:53:11 - INFO - Starting infusion of 60.0 mL at 100 mL/min
+29-07-2025 10:53:47 - INFO - Infusion finished
+29-07-2025 10:53:48 - INFO - Starting withdrawal of 60.0 mL at 100 mL/min
+29-07-2025 10:54:24 - INFO - Withdrawal finished
+29-07-2025 10:54:25 - INFO - Starting infusion of 60.0 mL at 100 mL/min
+29-07-2025 10:55:01 - INFO - Infusion finished
+29-07-2025 10:55:01 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 10:55:01 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 10:55:38 - INFO - Withdrawal finished
+29-07-2025 10:55:38 - INFO - Withdrawal finished
+29-07-2025 10:55:38 - INFO - Connected to EmStat
+29-07-2025 10:55:38 - INFO - Sending MethodSCRIPT
+29-07-2025 10:55:38 - INFO - Waiting for results
+29-07-2025 11:00:18 - INFO - Deposition CSV saved for CELL1
+29-07-2025 11:00:18 - INFO - Deposition Plot saved for CELL1
+29-07-2025 11:00:18 - INFO - Deposition Stats saved for CELL1
+29-07-2025 11:00:19 - INFO - Deposition CSV saved for CELL2
+29-07-2025 11:00:19 - INFO - Deposition Plot saved for CELL2
+29-07-2025 11:00:19 - INFO - Deposition Stats saved for CELL2
+29-07-2025 11:00:19 - INFO - Starting infusion of 60 mL at 80 mL/min
+29-07-2025 11:00:19 - INFO - Starting infusion of 60 mL at 80 mL/min
+29-07-2025 11:01:05 - INFO - Infusion finished
+29-07-2025 11:01:05 - INFO - Infusion finished
+29-07-2025 11:01:05 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 11:01:36 - INFO - Withdrawal finished
+29-07-2025 11:01:36 - INFO - Starting infusion of 50 mL at 100 mL/min
+29-07-2025 11:02:06 - INFO - Infusion finished
+29-07-2025 11:02:07 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 11:02:07 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 11:02:37 - INFO - Withdrawal finished
+29-07-2025 11:02:37 - INFO - Withdrawal finished
+29-07-2025 11:02:38 - INFO - Starting infusion of 50 mL at 80 mL/min
+29-07-2025 11:02:38 - INFO - Starting infusion of 50 mL at 80 mL/min
+29-07-2025 11:03:16 - INFO - Infusion finished
+29-07-2025 11:03:16 - INFO - Infusion finished
+29-07-2025 11:03:16 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 11:03:53 - INFO - Withdrawal finished
+29-07-2025 11:03:53 - INFO - Starting infusion of 60 mL at 100 mL/min
+29-07-2025 11:04:29 - INFO - Infusion finished
+29-07-2025 11:04:30 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 11:05:06 - INFO - Withdrawal finished
+29-07-2025 11:05:07 - INFO - Starting infusion of 60 mL at 100 mL/min
+29-07-2025 11:05:43 - INFO - Infusion finished
+29-07-2025 11:05:43 - INFO - Starting withdrawal of 45 mL at 100 mL/min
+29-07-2025 11:05:43 - INFO - Starting withdrawal of 45 mL at 100 mL/min
+29-07-2025 11:06:11 - INFO - Withdrawal finished
+29-07-2025 11:06:11 - INFO - Withdrawal finished
+29-07-2025 11:06:11 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 11:06:11 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 11:06:34 - INFO - Infusion finished
+29-07-2025 11:06:34 - INFO - Infusion finished
+29-07-2025 11:06:35 - INFO - Starting withdrawal of 15 mL at 100 mL/min
+29-07-2025 11:06:35 - INFO - Starting withdrawal of 15 mL at 100 mL/min
+29-07-2025 11:06:44 - INFO - Withdrawal finished
+29-07-2025 11:06:44 - INFO - Withdrawal finished
+29-07-2025 11:06:44 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 11:06:44 - INFO - Starting infusion of 30 mL at 80 mL/min
+29-07-2025 11:07:07 - INFO - Infusion finished
+29-07-2025 11:07:07 - INFO - Infusion finished
+29-07-2025 11:07:22 - INFO - Connected to EmStat
+29-07-2025 11:07:22 - INFO - Sending MethodSCRIPT
+29-07-2025 11:07:22 - INFO - Waiting for results
+29-07-2025 11:17:10 - INFO - Impedance CSV saved for CELL1
+29-07-2025 11:17:10 - INFO - Impedance & Phase Plot saved for CELL1
+29-07-2025 11:17:13 - INFO - Impedance CSV saved for CELL2
+29-07-2025 11:17:13 - INFO - Impedance & Phase Plot saved for CELL2
+29-07-2025 11:17:13 - INFO - Connected to EmStat
+29-07-2025 11:17:13 - INFO - Sending MethodSCRIPT
+29-07-2025 11:17:13 - INFO - Waiting for results
+29-07-2025 11:19:44 - INFO - LPR CSV saved for CELL1
+29-07-2025 11:19:44 - INFO - LPR Stats saved for CELL1
+29-07-2025 11:19:44 - INFO - LPR Plot saved for CELL1
+29-07-2025 11:19:44 - INFO - LPR CSV saved for CELL2
+29-07-2025 11:19:44 - INFO - LPR Stats saved for CELL2
+29-07-2025 11:19:44 - INFO - LPR Plot saved for CELL2
+29-07-2025 11:19:44 - INFO - Mean (Ohm): 552.7
+29-07-2025 11:19:44 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 11:20:15 - INFO - Withdrawal finished
+29-07-2025 11:20:15 - INFO - Starting infusion of 50 mL at 100 mL/min
+29-07-2025 11:20:46 - INFO - Infusion finished
+29-07-2025 11:20:46 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 11:21:16 - INFO - Withdrawal finished
+29-07-2025 11:21:17 - INFO - Starting infusion of 50 mL at 100 mL/min
+29-07-2025 11:21:47 - INFO - Infusion finished
+29-07-2025 11:21:48 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 11:21:48 - INFO - Starting withdrawal of 50 mL at 100 mL/min
+29-07-2025 11:22:18 - INFO - Withdrawal finished
+29-07-2025 11:22:18 - INFO - Withdrawal finished
+29-07-2025 11:22:19 - INFO - Starting infusion of 50 mL at 80 mL/min
+29-07-2025 11:22:19 - INFO - Starting infusion of 50 mL at 80 mL/min
+29-07-2025 11:22:56 - INFO - Infusion finished
+29-07-2025 11:22:57 - INFO - Infusion finished
+29-07-2025 11:22:57 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 11:22:57 - INFO - Starting withdrawal of 60 mL at 100 mL/min
+29-07-2025 11:23:34 - INFO - Withdrawal finished
+29-07-2025 11:23:34 - INFO - Withdrawal finished
+29-07-2025 11:23:34 - INFO - Starting infusion of 60 mL at 100 mL/min
+29-07-2025 11:23:34 - INFO - Starting infusion of 60 mL at 100 mL/min
+29-07-2025 11:24:10 - INFO - Infusion finished
+29-07-2025 11:24:10 - INFO - Infusion finished
+29-07-2025 11:24:56 - INFO - RUN 2 x 1: COMPLETED
+29-07-2025 11:24:56 - INFO - Predicted Resistance Ratio: 0.307 (n/ref)
