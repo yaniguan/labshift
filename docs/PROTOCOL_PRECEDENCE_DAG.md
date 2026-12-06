@@ -29,7 +29,7 @@ flowchart LR
 
 ### 2. Non-Standard SOP Compiler & CEGAR Loop (`WorkcellLLMProtocolCompiler`)
 - **Pluggable Structured-JSON Backends**:
-  - Stdlib HTTPS clients for OpenAI-compatible (`OpenAICompatibleSOPClient`), Gemini (`GeminiSOPClient`), and Anthropic (`AnthropicSOPClient`) endpoints enforcing `WORKCELL_SOP_JSON_SCHEMA`, plus `OfflineWorkcellSOPBackend`. HTTP LLM backends have no default model: pass `model=...` (or `--model`) or set the `LLM_MODEL` environment variable.
+  - Stdlib HTTPS clients for OpenAI-compatible (`OpenAICompatibleSOPClient`), Gemini (`GeminiSOPClient`), and Anthropic (`AnthropicSOPClient`) endpoints enforcing `WORKCELL_SOP_JSON_SCHEMA`, plus `OfflineWorkcellSOPBackend`. HTTP LLM backends have no default model: pass `model=...` or set the `LLM_MODEL` environment variable.
 - **Natural-Language Scheduling Idioms & Vague-Duration Gate**:
   - Parses parallel fork markers (`"meanwhile"`, `"in parallel"`, `"concurrently"`), retroactive clauses (`"Read P1 ... after incubating P1 ..."`), bounded repeats (`"3x"`), and deadline windows (`"Within at most 120s after incubation ends..."` $\to$ `max_lag_s=120.0`).
   - **Fail-Closed Ambiguity Rejection**: Refuses to hallucinate durations for vague SOP phrases such as `"incubate for a while"`, `"briefly"`, or `"a splash of buffer"`.
