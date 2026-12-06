@@ -37,6 +37,17 @@ from labshift.greedy import _PoolTracker, solve_greedy_repair
 from labshift.metrics import Metrics, compute_metrics
 from labshift.models import BASELINE_INSTRUMENTS, Instance, Job, Operation, Schedule, ScheduledOp
 
+
+def _resolve_llm_model(model: "str | None") -> str:
+    """Return the explicit model name, else ``$LLM_MODEL``; no vendor model is assumed."""
+    resolved = model or os.environ.get("LLM_MODEL")
+    if not resolved:
+        raise ValueError(
+            "No LLM model configured: pass model=... or set the LLM_MODEL environment variable."
+        )
+    return resolved
+
+
 SCHEMA_VERSION = "autolab-protocol-dag/v1"
 _ORIGIN_VERTEX = "__origin__"
 _EPS = 1e-9
@@ -2304,12 +2315,12 @@ class OpenAICompatibleSOPClient:
     def __init__(
         self,
         *,
-        model: str = "gpt-4o-mini",
+        model: str | None = None,
         api_key: str | None = None,
         base_url: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "")
         self.base_url = (base_url or os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
         self.timeout_s = timeout_s
@@ -2369,11 +2380,11 @@ class GeminiSOPClient:
     def __init__(
         self,
         *,
-        model: str = "gemini-2.5-flash",
+        model: str | None = None,
         api_key: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
         self.timeout_s = timeout_s
 
@@ -2416,11 +2427,11 @@ class AnthropicSOPClient:
     def __init__(
         self,
         *,
-        model: str = "claude-sonnet-4-20250514",
+        model: str | None = None,
         api_key: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY", "")
         self.timeout_s = timeout_s
 
