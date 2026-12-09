@@ -1,0 +1,831 @@
+{
+  "instance_name": "batched_planted_large_05",
+  "solver": "planted_witness",
+  "status": "OK",
+  "solve_time_s": 0.0,
+  "best_bound": null,
+  "ops": [
+    {
+      "job_id": "job_04",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 53,
+      "end": 62
+    },
+    {
+      "job_id": "job_04",
+      "op_index": 1,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 64,
+      "end": 69
+    },
+    {
+      "job_id": "job_04",
+      "op_index": 2,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 69,
+      "end": 76
+    },
+    {
+      "job_id": "job_04",
+      "op_index": 3,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 76,
+      "end": 101,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_04",
+      "op_index": 4,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 101,
+      "end": 108,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_04",
+      "op_index": 5,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 108,
+      "end": 115
+    },
+    {
+      "job_id": "job_13",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 26,
+      "end": 38
+    },
+    {
+      "job_id": "job_13",
+      "op_index": 1,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 38,
+      "end": 43
+    },
+    {
+      "job_id": "job_13",
+      "op_index": 2,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 44,
+      "end": 49
+    },
+    {
+      "job_id": "job_13",
+      "op_index": 3,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 51,
+      "end": 76,
+      "unit_index": 1
+    },
+    {
+      "job_id": "job_13",
+      "op_index": 4,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 79,
+      "end": 90,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_13",
+      "op_index": 5,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 90,
+      "end": 94
+    },
+    {
+      "job_id": "job_09",
+      "op_index": 0,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 6,
+      "end": 21
+    },
+    {
+      "job_id": "job_09",
+      "op_index": 1,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 23,
+      "end": 32
+    },
+    {
+      "job_id": "job_09",
+      "op_index": 2,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 35,
+      "end": 52,
+      "unit_index": 3
+    },
+    {
+      "job_id": "job_09",
+      "op_index": 3,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 55,
+      "end": 59
+    },
+    {
+      "job_id": "job_03",
+      "op_index": 0,
+      "name": "buffer_add",
+      "instrument": "liquid_handler",
+      "start": 36,
+      "end": 44
+    },
+    {
+      "job_id": "job_03",
+      "op_index": 1,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 45,
+      "end": 56,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_03",
+      "op_index": 2,
+      "name": "plate_wash",
+      "instrument": "washer",
+      "start": 58,
+      "end": 67
+    },
+    {
+      "job_id": "job_03",
+      "op_index": 3,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 68,
+      "end": 77
+    },
+    {
+      "job_id": "job_12",
+      "op_index": 0,
+      "name": "buffer_add",
+      "instrument": "liquid_handler",
+      "start": 48,
+      "end": 53
+    },
+    {
+      "job_id": "job_12",
+      "op_index": 1,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 54,
+      "end": 67
+    },
+    {
+      "job_id": "job_12",
+      "op_index": 2,
+      "name": "equilibrate",
+      "instrument": "incubator",
+      "start": 68,
+      "end": 93,
+      "unit_index": 3
+    },
+    {
+      "job_id": "job_12",
+      "op_index": 3,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 94,
+      "end": 101,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_12",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 101,
+      "end": 110
+    },
+    {
+      "job_id": "job_08",
+      "op_index": 0,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 24,
+      "end": 37
+    },
+    {
+      "job_id": "job_08",
+      "op_index": 1,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 37,
+      "end": 41
+    },
+    {
+      "job_id": "job_08",
+      "op_index": 2,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 51,
+      "end": 76,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_08",
+      "op_index": 3,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 79,
+      "end": 83
+    },
+    {
+      "job_id": "job_18",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 6,
+      "end": 19
+    },
+    {
+      "job_id": "job_18",
+      "op_index": 1,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 20,
+      "end": 37,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_18",
+      "op_index": 2,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 37,
+      "end": 46
+    },
+    {
+      "job_id": "job_18",
+      "op_index": 3,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 48,
+      "end": 57
+    },
+    {
+      "job_id": "job_18",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 58,
+      "end": 62
+    },
+    {
+      "job_id": "job_01",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 0,
+      "end": 6
+    },
+    {
+      "job_id": "job_01",
+      "op_index": 1,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 7,
+      "end": 16
+    },
+    {
+      "job_id": "job_01",
+      "op_index": 2,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 18,
+      "end": 23
+    },
+    {
+      "job_id": "job_01",
+      "op_index": 3,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 35,
+      "end": 52,
+      "unit_index": 2
+    },
+    {
+      "job_id": "job_01",
+      "op_index": 4,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 56,
+      "end": 63,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_01",
+      "op_index": 5,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 65,
+      "end": 72
+    },
+    {
+      "job_id": "job_10",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 57,
+      "end": 68
+    },
+    {
+      "job_id": "job_10",
+      "op_index": 1,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 93,
+      "end": 110,
+      "unit_index": 2
+    },
+    {
+      "job_id": "job_10",
+      "op_index": 2,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 110,
+      "end": 120
+    },
+    {
+      "job_id": "job_10",
+      "op_index": 3,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 122,
+      "end": 127
+    },
+    {
+      "job_id": "job_10",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 129,
+      "end": 135
+    },
+    {
+      "job_id": "job_14",
+      "op_index": 0,
+      "name": "buffer_add",
+      "instrument": "liquid_handler",
+      "start": 62,
+      "end": 71
+    },
+    {
+      "job_id": "job_14",
+      "op_index": 1,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 73,
+      "end": 82
+    },
+    {
+      "job_id": "job_14",
+      "op_index": 2,
+      "name": "equilibrate",
+      "instrument": "incubator",
+      "start": 93,
+      "end": 110,
+      "unit_index": 3
+    },
+    {
+      "job_id": "job_14",
+      "op_index": 3,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 110,
+      "end": 117,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_14",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 118,
+      "end": 123
+    },
+    {
+      "job_id": "job_06",
+      "op_index": 0,
+      "name": "buffer_add",
+      "instrument": "liquid_handler",
+      "start": 67,
+      "end": 76
+    },
+    {
+      "job_id": "job_06",
+      "op_index": 1,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 77,
+      "end": 89
+    },
+    {
+      "job_id": "job_06",
+      "op_index": 2,
+      "name": "equilibrate",
+      "instrument": "incubator",
+      "start": 101,
+      "end": 118,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_06",
+      "op_index": 3,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 118,
+      "end": 125,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_06",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 127,
+      "end": 132
+    },
+    {
+      "job_id": "job_20",
+      "op_index": 0,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 76,
+      "end": 85
+    },
+    {
+      "job_id": "job_20",
+      "op_index": 1,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 88,
+      "end": 94
+    },
+    {
+      "job_id": "job_20",
+      "op_index": 2,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 101,
+      "end": 118,
+      "unit_index": 1
+    },
+    {
+      "job_id": "job_20",
+      "op_index": 3,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 118,
+      "end": 125
+    },
+    {
+      "job_id": "job_02",
+      "op_index": 0,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 38,
+      "end": 47
+    },
+    {
+      "job_id": "job_02",
+      "op_index": 1,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 50,
+      "end": 54
+    },
+    {
+      "job_id": "job_02",
+      "op_index": 2,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 68,
+      "end": 93,
+      "unit_index": 2
+    },
+    {
+      "job_id": "job_02",
+      "op_index": 3,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 96,
+      "end": 103
+    },
+    {
+      "job_id": "job_16",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 82,
+      "end": 96
+    },
+    {
+      "job_id": "job_16",
+      "op_index": 1,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 110,
+      "end": 135,
+      "unit_index": 2
+    },
+    {
+      "job_id": "job_16",
+      "op_index": 2,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 137,
+      "end": 147
+    },
+    {
+      "job_id": "job_16",
+      "op_index": 3,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 148,
+      "end": 154
+    },
+    {
+      "job_id": "job_16",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 156,
+      "end": 166
+    },
+    {
+      "job_id": "job_19",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 89,
+      "end": 97
+    },
+    {
+      "job_id": "job_19",
+      "op_index": 1,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 97,
+      "end": 107
+    },
+    {
+      "job_id": "job_19",
+      "op_index": 2,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 107,
+      "end": 116
+    },
+    {
+      "job_id": "job_19",
+      "op_index": 3,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 118,
+      "end": 135,
+      "unit_index": 1
+    },
+    {
+      "job_id": "job_19",
+      "op_index": 4,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 137,
+      "end": 148,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_19",
+      "op_index": 5,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 148,
+      "end": 156
+    },
+    {
+      "job_id": "job_07",
+      "op_index": 0,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 94,
+      "end": 105
+    },
+    {
+      "job_id": "job_07",
+      "op_index": 1,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 105,
+      "end": 113
+    },
+    {
+      "job_id": "job_07",
+      "op_index": 2,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 118,
+      "end": 135,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_07",
+      "op_index": 3,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 135,
+      "end": 143
+    },
+    {
+      "job_id": "job_15",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 6,
+      "end": 15
+    },
+    {
+      "job_id": "job_15",
+      "op_index": 1,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 17,
+      "end": 24
+    },
+    {
+      "job_id": "job_15",
+      "op_index": 2,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 32,
+      "end": 36
+    },
+    {
+      "job_id": "job_15",
+      "op_index": 3,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 76,
+      "end": 101,
+      "unit_index": 1
+    },
+    {
+      "job_id": "job_15",
+      "op_index": 4,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 110,
+      "end": 117,
+      "unit_index": 1
+    },
+    {
+      "job_id": "job_15",
+      "op_index": 5,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 132,
+      "end": 140
+    },
+    {
+      "job_id": "job_05",
+      "op_index": 0,
+      "name": "plate_prep",
+      "instrument": "liquid_handler",
+      "start": 96,
+      "end": 107
+    },
+    {
+      "job_id": "job_05",
+      "op_index": 1,
+      "name": "incubate",
+      "instrument": "incubator",
+      "start": 135,
+      "end": 152,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_05",
+      "op_index": 2,
+      "name": "mix_wash",
+      "instrument": "washer",
+      "start": 152,
+      "end": 157
+    },
+    {
+      "job_id": "job_05",
+      "op_index": 3,
+      "name": "dye_dispense",
+      "instrument": "liquid_handler",
+      "start": 160,
+      "end": 169
+    },
+    {
+      "job_id": "job_05",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 170,
+      "end": 180
+    },
+    {
+      "job_id": "job_11",
+      "op_index": 0,
+      "name": "buffer_add",
+      "instrument": "liquid_handler",
+      "start": 97,
+      "end": 102
+    },
+    {
+      "job_id": "job_11",
+      "op_index": 1,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 102,
+      "end": 115
+    },
+    {
+      "job_id": "job_11",
+      "op_index": 2,
+      "name": "equilibrate",
+      "instrument": "incubator",
+      "start": 135,
+      "end": 152,
+      "unit_index": 1
+    },
+    {
+      "job_id": "job_11",
+      "op_index": 3,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 152,
+      "end": 163,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_11",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 163,
+      "end": 171
+    },
+    {
+      "job_id": "job_17",
+      "op_index": 0,
+      "name": "buffer_add",
+      "instrument": "liquid_handler",
+      "start": 19,
+      "end": 25
+    },
+    {
+      "job_id": "job_17",
+      "op_index": 1,
+      "name": "dilution_series",
+      "instrument": "liquid_handler",
+      "start": 113,
+      "end": 123
+    },
+    {
+      "job_id": "job_17",
+      "op_index": 2,
+      "name": "equilibrate",
+      "instrument": "incubator",
+      "start": 135,
+      "end": 160,
+      "unit_index": 2
+    },
+    {
+      "job_id": "job_17",
+      "op_index": 3,
+      "name": "spin_down",
+      "instrument": "centrifuge",
+      "start": 163,
+      "end": 170,
+      "unit_index": 0
+    },
+    {
+      "job_id": "job_17",
+      "op_index": 4,
+      "name": "plate_read",
+      "instrument": "plate_reader",
+      "start": 173,
+      "end": 181
+    }
+  ]
+}

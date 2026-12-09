@@ -1,0 +1,2744 @@
+{
+  "benchmark": "batching_planted",
+  "config": {
+    "suite": "benchmarks/batched_planted (derived from benchmarks/planted)",
+    "time_limit_s": 5.0,
+    "workers": 3,
+    "python": "3.11.16",
+    "machine": "x86_64"
+  },
+  "tagging": [
+    {
+      "instance": "batched_planted_large_00",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 30
+    },
+    {
+      "instance": "batched_planted_large_01",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 26
+    },
+    {
+      "instance": "batched_planted_large_02",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 29
+    },
+    {
+      "instance": "batched_planted_large_03",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 30
+    },
+    {
+      "instance": "batched_planted_large_04",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 27
+    },
+    {
+      "instance": "batched_planted_large_05",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 30
+    },
+    {
+      "instance": "batched_planted_large_06",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 31
+    },
+    {
+      "instance": "batched_planted_large_07",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 29
+    },
+    {
+      "instance": "batched_planted_large_08",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 27
+    },
+    {
+      "instance": "batched_planted_large_09",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 27
+    },
+    {
+      "instance": "batched_planted_medium_00",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 13
+    },
+    {
+      "instance": "batched_planted_medium_01",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 13
+    },
+    {
+      "instance": "batched_planted_medium_02",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 12
+    },
+    {
+      "instance": "batched_planted_medium_03",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 17
+    },
+    {
+      "instance": "batched_planted_medium_04",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 14
+    },
+    {
+      "instance": "batched_planted_medium_05",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 15
+    },
+    {
+      "instance": "batched_planted_medium_06",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 14
+    },
+    {
+      "instance": "batched_planted_medium_07",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 2
+      },
+      "tagged_ops": 18
+    },
+    {
+      "instance": "batched_planted_medium_08",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 15
+    },
+    {
+      "instance": "batched_planted_medium_09",
+      "batch_capacity": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "condition_keys_per_pool": {
+        "centrifuge": 2,
+        "incubator": 3
+      },
+      "tagged_ops": 15
+    }
+  ],
+  "summary": {
+    "witness": {
+      "instances": 20,
+      "feasible_with_batching": 20,
+      "feasible_ignoring_batching": 20,
+      "mean_batching_violations_per_instance": 0,
+      "instances_with_batching_violations": 0,
+      "total_window_violations": 0,
+      "total_deadline_violations": 0,
+      "mean_makespan_feasible_only": 173.4,
+      "mean_makespan_all_schedules": 173.4,
+      "mean_gap_vs_witness_pct_feasible_only": 0.0,
+      "max_gap_vs_witness_pct_feasible_only": 0.0,
+      "total_time_s": 0.0
+    },
+    "sequential": {
+      "instances": 20,
+      "feasible_with_batching": 0,
+      "feasible_ignoring_batching": 0,
+      "mean_batching_violations_per_instance": 0,
+      "instances_with_batching_violations": 0,
+      "total_window_violations": 0,
+      "total_deadline_violations": 285,
+      "mean_makespan_feasible_only": null,
+      "mean_makespan_all_schedules": 834.35,
+      "mean_gap_vs_witness_pct_feasible_only": null,
+      "max_gap_vs_witness_pct_feasible_only": null,
+      "total_time_s": 0.0
+    },
+    "greedy_repair": {
+      "instances": 20,
+      "feasible_with_batching": 0,
+      "feasible_ignoring_batching": 13,
+      "mean_batching_violations_per_instance": 7.35,
+      "instances_with_batching_violations": 20,
+      "total_window_violations": 0,
+      "total_deadline_violations": 9,
+      "mean_makespan_feasible_only": null,
+      "mean_makespan_all_schedules": 159.1,
+      "mean_gap_vs_witness_pct_feasible_only": null,
+      "max_gap_vs_witness_pct_feasible_only": null,
+      "total_time_s": 0.294
+    },
+    "cpsat": {
+      "instances": 20,
+      "feasible_with_batching": 0,
+      "feasible_ignoring_batching": 20,
+      "mean_batching_violations_per_instance": 6.05,
+      "instances_with_batching_violations": 20,
+      "total_window_violations": 0,
+      "total_deadline_violations": 0,
+      "mean_makespan_feasible_only": null,
+      "mean_makespan_all_schedules": 139.7,
+      "mean_gap_vs_witness_pct_feasible_only": null,
+      "max_gap_vs_witness_pct_feasible_only": null,
+      "total_time_s": 56.008
+    },
+    "greedy_batching": {
+      "instances": 20,
+      "feasible_with_batching": 8,
+      "feasible_ignoring_batching": 8,
+      "mean_batching_violations_per_instance": 0,
+      "instances_with_batching_violations": 0,
+      "total_window_violations": 0,
+      "total_deadline_violations": 61,
+      "mean_makespan_feasible_only": 173,
+      "mean_makespan_all_schedules": 180.05,
+      "mean_gap_vs_witness_pct_feasible_only": 0.0,
+      "max_gap_vs_witness_pct_feasible_only": 0.0,
+      "total_time_s": 1.471
+    },
+    "cpsat_batching": {
+      "instances": 20,
+      "feasible_with_batching": 20,
+      "feasible_ignoring_batching": 20,
+      "mean_batching_violations_per_instance": 0,
+      "instances_with_batching_violations": 0,
+      "total_window_violations": 0,
+      "total_deadline_violations": 0,
+      "mean_makespan_feasible_only": 158.5,
+      "mean_makespan_all_schedules": 158.5,
+      "mean_gap_vs_witness_pct_feasible_only": -8.478,
+      "max_gap_vs_witness_pct_feasible_only": 0.0,
+      "total_time_s": 6.974
+    }
+  },
+  "per_instance": {
+    "witness": [
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 179,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_00"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 183,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_01"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 186,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_02"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 168,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_03"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 157,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_04"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 181,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_05"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 176,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_06"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 163,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_07"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 189,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_08"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 166,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_09"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 168,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_00"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 159,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_01"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 149,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_02"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 195,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_03"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 153,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_04"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 168,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_05"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 185,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_06"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 177,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_07"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 189,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_08"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 177,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_09"
+      }
+    ],
+    "sequential": [
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1102,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 19,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_00"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1071,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 18,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_01"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1112,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 18,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_02"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1055,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 19,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_03"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1052,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 19,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_04"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1128,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 18,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_05"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1084,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 18,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_06"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1025,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 18,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_07"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 1104,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 18,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_08"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 958,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 18,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_large_09"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 580,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 10,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_00"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 563,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 10,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_01"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 547,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 11,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_02"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 674,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 11,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_03"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 582,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 10,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_04"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 589,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 11,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_05"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 622,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 9,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_06"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 631,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 10,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_07"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 588,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 10,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_08"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 620,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 10,
+        "other_violations": 0,
+        "time_s": 0.0,
+        "instance": "batched_planted_medium_09"
+      }
+    ],
+    "greedy_repair": [
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 181,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 11,
+        "window_violations": 0,
+        "deadline_violations": 1,
+        "other_violations": 0,
+        "time_s": 0.011,
+        "instance": "batched_planted_large_00"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 173,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 8,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.024,
+        "instance": "batched_planted_large_01"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 177,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 10,
+        "window_violations": 0,
+        "deadline_violations": 2,
+        "other_violations": 0,
+        "time_s": 0.02,
+        "instance": "batched_planted_large_02"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 167,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 11,
+        "window_violations": 0,
+        "deadline_violations": 1,
+        "other_violations": 0,
+        "time_s": 0.024,
+        "instance": "batched_planted_large_03"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 150,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 7,
+        "window_violations": 0,
+        "deadline_violations": 1,
+        "other_violations": 0,
+        "time_s": 0.018,
+        "instance": "batched_planted_large_04"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 176,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 9,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.011,
+        "instance": "batched_planted_large_05"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 162,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 13,
+        "window_violations": 0,
+        "deadline_violations": 2,
+        "other_violations": 0,
+        "time_s": 0.019,
+        "instance": "batched_planted_large_06"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 156,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 12,
+        "window_violations": 0,
+        "deadline_violations": 1,
+        "other_violations": 0,
+        "time_s": 0.024,
+        "instance": "batched_planted_large_07"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 172,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 7,
+        "window_violations": 0,
+        "deadline_violations": 1,
+        "other_violations": 0,
+        "time_s": 0.023,
+        "instance": "batched_planted_large_08"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 148,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 11,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.023,
+        "instance": "batched_planted_large_09"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 149,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 5,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.009,
+        "instance": "batched_planted_medium_00"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 151,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 4,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.01,
+        "instance": "batched_planted_medium_01"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 138,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 3,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.006,
+        "instance": "batched_planted_medium_02"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 166,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 5,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.005,
+        "instance": "batched_planted_medium_03"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 130,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 6,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.005,
+        "instance": "batched_planted_medium_04"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 142,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 1,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.004,
+        "instance": "batched_planted_medium_05"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 166,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 6,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.031,
+        "instance": "batched_planted_medium_06"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 168,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 7,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.007,
+        "instance": "batched_planted_medium_07"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 155,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 6,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.011,
+        "instance": "batched_planted_medium_08"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 155,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 5,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.009,
+        "instance": "batched_planted_medium_09"
+      }
+    ],
+    "cpsat": [
+      {
+        "status": "FEASIBLE",
+        "has_schedule": true,
+        "makespan": 150,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 8,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 5.201,
+        "instance": "batched_planted_large_00"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 149,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 8,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 3.784,
+        "instance": "batched_planted_large_01"
+      },
+      {
+        "status": "FEASIBLE",
+        "has_schedule": true,
+        "makespan": 156,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 10,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 5.342,
+        "instance": "batched_planted_large_02"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 134,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 6,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 4.324,
+        "instance": "batched_planted_large_03"
+      },
+      {
+        "status": "FEASIBLE",
+        "has_schedule": true,
+        "makespan": 136,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 9,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 5.289,
+        "instance": "batched_planted_large_04"
+      },
+      {
+        "status": "FEASIBLE",
+        "has_schedule": true,
+        "makespan": 152,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 5,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 5.19,
+        "instance": "batched_planted_large_05"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 133,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 13,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 5.15,
+        "instance": "batched_planted_large_06"
+      },
+      {
+        "status": "FEASIBLE",
+        "has_schedule": true,
+        "makespan": 143,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 10,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 5.415,
+        "instance": "batched_planted_large_07"
+      },
+      {
+        "status": "FEASIBLE",
+        "has_schedule": true,
+        "makespan": 146,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 5,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 5.369,
+        "instance": "batched_planted_large_08"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 129,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 8,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.536,
+        "instance": "batched_planted_large_09"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 132,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 2,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.592,
+        "instance": "batched_planted_medium_00"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 130,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 5,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.144,
+        "instance": "batched_planted_medium_01"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 135,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 5,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.173,
+        "instance": "batched_planted_medium_02"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 160,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 3,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.21,
+        "instance": "batched_planted_medium_03"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 124,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 6,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.073,
+        "instance": "batched_planted_medium_04"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 127,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 2,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.415,
+        "instance": "batched_planted_medium_05"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 148,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 2,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 1.603,
+        "instance": "batched_planted_medium_06"
+      },
+      {
+        "status": "FEASIBLE",
+        "has_schedule": true,
+        "makespan": 141,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 4,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 5.09,
+        "instance": "batched_planted_medium_07"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 133,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 7,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.147,
+        "instance": "batched_planted_medium_08"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 136,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": false,
+        "batching_violations": 3,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 1.961,
+        "instance": "batched_planted_medium_09"
+      }
+    ],
+    "greedy_batching": [
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 199,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 6,
+        "other_violations": 0,
+        "time_s": 0.164,
+        "instance": "batched_planted_large_00"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 188,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 7,
+        "other_violations": 0,
+        "time_s": 0.12,
+        "instance": "batched_planted_large_01"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 205,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 7,
+        "other_violations": 0,
+        "time_s": 0.114,
+        "instance": "batched_planted_large_02"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 171,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 5,
+        "other_violations": 0,
+        "time_s": 0.115,
+        "instance": "batched_planted_large_03"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 158,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 4,
+        "other_violations": 0,
+        "time_s": 0.044,
+        "instance": "batched_planted_large_04"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 187,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 7,
+        "other_violations": 0,
+        "time_s": 0.149,
+        "instance": "batched_planted_large_05"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 177,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 2,
+        "other_violations": 0,
+        "time_s": 0.094,
+        "instance": "batched_planted_large_06"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 176,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 7,
+        "other_violations": 0,
+        "time_s": 0.118,
+        "instance": "batched_planted_large_07"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 197,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 5,
+        "other_violations": 0,
+        "time_s": 0.122,
+        "instance": "batched_planted_large_08"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 164,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 6,
+        "other_violations": 0,
+        "time_s": 0.116,
+        "instance": "batched_planted_large_09"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 218,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 3,
+        "other_violations": 0,
+        "time_s": 0.045,
+        "instance": "batched_planted_medium_00"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 159,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.036,
+        "instance": "batched_planted_medium_01"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 149,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.017,
+        "instance": "batched_planted_medium_02"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 195,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.034,
+        "instance": "batched_planted_medium_03"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 153,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.017,
+        "instance": "batched_planted_medium_04"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 177,
+        "feasible_ignoring_batching": false,
+        "feasible_with_batching": false,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 2,
+        "other_violations": 0,
+        "time_s": 0.019,
+        "instance": "batched_planted_medium_05"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 185,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.036,
+        "instance": "batched_planted_medium_06"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 177,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.041,
+        "instance": "batched_planted_medium_07"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 189,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.027,
+        "instance": "batched_planted_medium_08"
+      },
+      {
+        "status": "OK",
+        "has_schedule": true,
+        "makespan": 177,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.043,
+        "instance": "batched_planted_medium_09"
+      }
+    ],
+    "cpsat_batching": [
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 169,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.362,
+        "instance": "batched_planted_large_00"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 174,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.121,
+        "instance": "batched_planted_large_01"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 163,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 1.557,
+        "instance": "batched_planted_large_02"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 154,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.643,
+        "instance": "batched_planted_large_03"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 141,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.11,
+        "instance": "batched_planted_large_04"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 159,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.368,
+        "instance": "batched_planted_large_05"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 157,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.195,
+        "instance": "batched_planted_large_06"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 161,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.143,
+        "instance": "batched_planted_large_07"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 156,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 2.878,
+        "instance": "batched_planted_large_08"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 156,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.129,
+        "instance": "batched_planted_large_09"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 159,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.069,
+        "instance": "batched_planted_medium_00"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 138,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.078,
+        "instance": "batched_planted_medium_01"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 142,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.028,
+        "instance": "batched_planted_medium_02"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 173,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.036,
+        "instance": "batched_planted_medium_03"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 137,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.028,
+        "instance": "batched_planted_medium_04"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 161,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.028,
+        "instance": "batched_planted_medium_05"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 185,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.03,
+        "instance": "batched_planted_medium_06"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 159,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.059,
+        "instance": "batched_planted_medium_07"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 149,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.049,
+        "instance": "batched_planted_medium_08"
+      },
+      {
+        "status": "OPTIMAL",
+        "has_schedule": true,
+        "makespan": 177,
+        "feasible_ignoring_batching": true,
+        "feasible_with_batching": true,
+        "batching_violations": 0,
+        "window_violations": 0,
+        "deadline_violations": 0,
+        "other_violations": 0,
+        "time_s": 0.063,
+        "instance": "batched_planted_medium_09"
+      }
+    ]
+  },
+  "v1_untagged_check": {
+    "cpsat_batching": {
+      "feasible": 30,
+      "instances": 30,
+      "mean_makespan_feasible_only": 116.6
+    },
+    "cpsat": {
+      "feasible": 30,
+      "instances": 30,
+      "mean_makespan_feasible_only": 116.9
+    },
+    "per_instance": [
+      {
+        "instance": "small_00",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 105,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.028
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 105,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.08
+        }
+      },
+      {
+        "instance": "small_01",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 72,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.016
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 72,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.024
+        }
+      },
+      {
+        "instance": "small_02",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 69,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.011
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 69,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.024
+        }
+      },
+      {
+        "instance": "small_03",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 105,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.021
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 105,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.047
+        }
+      },
+      {
+        "instance": "small_04",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 73,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.018
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 73,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.03
+        }
+      },
+      {
+        "instance": "small_05",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 82,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.024
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 82,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.028
+        }
+      },
+      {
+        "instance": "small_06",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 67,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.016
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 67,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.028
+        }
+      },
+      {
+        "instance": "small_07",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 66,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.015
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 66,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.02
+        }
+      },
+      {
+        "instance": "small_08",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 79,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.016
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 79,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.028
+        }
+      },
+      {
+        "instance": "small_09",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 83,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.015
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 83,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.022
+        }
+      },
+      {
+        "instance": "medium_00",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 131,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.024
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 131,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.05
+        }
+      },
+      {
+        "instance": "medium_01",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 131,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.045
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 131,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.076
+        }
+      },
+      {
+        "instance": "medium_02",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 133,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.035
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 134,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.109
+        }
+      },
+      {
+        "instance": "medium_03",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 141,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.018
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 142,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.1
+        }
+      },
+      {
+        "instance": "medium_04",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 136,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.036
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 136,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.138
+        }
+      },
+      {
+        "instance": "medium_05",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 126,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.048
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 126,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.133
+        }
+      },
+      {
+        "instance": "medium_06",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 133,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.029
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 133,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.08
+        }
+      },
+      {
+        "instance": "medium_07",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 137,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.02
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 137,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.091
+        }
+      },
+      {
+        "instance": "medium_08",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 119,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 1.324
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 119,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 1.908
+        }
+      },
+      {
+        "instance": "medium_09",
+        "cpsat_batching": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 127,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.412
+        },
+        "cpsat": {
+          "status": "OPTIMAL",
+          "has_schedule": true,
+          "makespan": 127,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 0.416
+        }
+      },
+      {
+        "instance": "large_00",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 136,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.04
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 138,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.138
+        }
+      },
+      {
+        "instance": "large_01",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 142,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.048
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 142,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.297
+        }
+      },
+      {
+        "instance": "large_02",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 143,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.032
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 144,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.254
+        }
+      },
+      {
+        "instance": "large_03",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 148,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.033
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 147,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.276
+        }
+      },
+      {
+        "instance": "large_04",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 131,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.039
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 132,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.336
+        }
+      },
+      {
+        "instance": "large_05",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 145,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.039
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 145,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.374
+        }
+      },
+      {
+        "instance": "large_06",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 132,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.041
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 133,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.253
+        }
+      },
+      {
+        "instance": "large_07",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 136,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.03
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 137,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.135
+        }
+      },
+      {
+        "instance": "large_08",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 134,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.058
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 135,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.313
+        }
+      },
+      {
+        "instance": "large_09",
+        "cpsat_batching": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 136,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.023
+        },
+        "cpsat": {
+          "status": "FEASIBLE",
+          "has_schedule": true,
+          "makespan": 137,
+          "feasible_ignoring_batching": true,
+          "feasible_with_batching": true,
+          "batching_violations": 0,
+          "window_violations": 0,
+          "deadline_violations": 0,
+          "other_violations": 0,
+          "time_s": 5.252
+        }
+      }
+    ]
+  },
+  "criteria": {
+    "cpsat_batching_20_of_20_feasible": true,
+    "cpsat_batching_zero_batching_and_window_violations": true,
+    "cpsat_batching_within_5pct_of_witness": true,
+    "unaware_cpsat_ge_1_batching_violation_per_instance": true,
+    "unaware_greedy_repair_ge_1_batching_violation_per_instance": true
+  },
+  "total_time_s": 233.7
+}
