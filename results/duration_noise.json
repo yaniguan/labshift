@@ -1,0 +1,1229 @@
+{
+  "benchmark": "duration_noise_execution",
+  "config": {
+    "sigmas": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "seeds": 50,
+    "planner": "cpsat",
+    "plan_time_limit_s": 5.0,
+    "plan_workers": 4,
+    "overnight_planner": "cpsat warm_start rollout 256, 1.5 s, 2 workers, soft deadlines",
+    "noise": "max(1, round(d * exp(N(0, sigma))))",
+    "policies": [
+      "rigid",
+      "status",
+      "status_gated",
+      "status_repair"
+    ],
+    "resolve_subset": {
+      "policy": "cpsat_resolve",
+      "split": "v1_suite_30",
+      "preset": "medium",
+      "instances": 10,
+      "sigma": 0.2,
+      "seeds": 5,
+      "cpsat_time_limit_s": 0.5,
+      "cpsat_workers": 4
+    },
+    "python": "3.11.16",
+    "machine": "x86_64"
+  },
+  "splits": {
+    "v1_suite_30": {
+      "instances": 30,
+      "plans_feasible": 30,
+      "plan_mean_makespan": 116.77,
+      "plan_hard_violation_instances": 0,
+      "plans": {
+        "small_00": {
+          "status": "OPTIMAL",
+          "makespan": 105,
+          "violations": {},
+          "plan_time_s": 1.748
+        },
+        "small_01": {
+          "status": "OPTIMAL",
+          "makespan": 72,
+          "violations": {},
+          "plan_time_s": 0.035
+        },
+        "small_02": {
+          "status": "OPTIMAL",
+          "makespan": 69,
+          "violations": {},
+          "plan_time_s": 0.041
+        },
+        "small_03": {
+          "status": "OPTIMAL",
+          "makespan": 105,
+          "violations": {},
+          "plan_time_s": 0.082
+        },
+        "small_04": {
+          "status": "OPTIMAL",
+          "makespan": 73,
+          "violations": {},
+          "plan_time_s": 0.058
+        },
+        "small_05": {
+          "status": "OPTIMAL",
+          "makespan": 82,
+          "violations": {},
+          "plan_time_s": 0.062
+        },
+        "small_06": {
+          "status": "OPTIMAL",
+          "makespan": 67,
+          "violations": {},
+          "plan_time_s": 0.059
+        },
+        "small_07": {
+          "status": "OPTIMAL",
+          "makespan": 66,
+          "violations": {},
+          "plan_time_s": 0.043
+        },
+        "small_08": {
+          "status": "OPTIMAL",
+          "makespan": 79,
+          "violations": {},
+          "plan_time_s": 0.064
+        },
+        "small_09": {
+          "status": "OPTIMAL",
+          "makespan": 83,
+          "violations": {},
+          "plan_time_s": 0.052
+        },
+        "medium_00": {
+          "status": "FEASIBLE",
+          "makespan": 131,
+          "violations": {},
+          "plan_time_s": 5.212
+        },
+        "medium_01": {
+          "status": "OPTIMAL",
+          "makespan": 131,
+          "violations": {},
+          "plan_time_s": 0.314
+        },
+        "medium_02": {
+          "status": "FEASIBLE",
+          "makespan": 132,
+          "violations": {},
+          "plan_time_s": 5.239
+        },
+        "medium_03": {
+          "status": "FEASIBLE",
+          "makespan": 142,
+          "violations": {},
+          "plan_time_s": 5.206
+        },
+        "medium_04": {
+          "status": "FEASIBLE",
+          "makespan": 136,
+          "violations": {},
+          "plan_time_s": 5.277
+        },
+        "medium_05": {
+          "status": "OPTIMAL",
+          "makespan": 126,
+          "violations": {},
+          "plan_time_s": 0.263
+        },
+        "medium_06": {
+          "status": "FEASIBLE",
+          "makespan": 134,
+          "violations": {},
+          "plan_time_s": 5.186
+        },
+        "medium_07": {
+          "status": "FEASIBLE",
+          "makespan": 136,
+          "violations": {},
+          "plan_time_s": 5.188
+        },
+        "medium_08": {
+          "status": "OPTIMAL",
+          "makespan": 119,
+          "violations": {},
+          "plan_time_s": 1.057
+        },
+        "medium_09": {
+          "status": "OPTIMAL",
+          "makespan": 127,
+          "violations": {},
+          "plan_time_s": 0.617
+        },
+        "large_00": {
+          "status": "FEASIBLE",
+          "makespan": 135,
+          "violations": {},
+          "plan_time_s": 5.462
+        },
+        "large_01": {
+          "status": "FEASIBLE",
+          "makespan": 142,
+          "violations": {},
+          "plan_time_s": 5.668
+        },
+        "large_02": {
+          "status": "FEASIBLE",
+          "makespan": 143,
+          "violations": {},
+          "plan_time_s": 5.548
+        },
+        "large_03": {
+          "status": "FEASIBLE",
+          "makespan": 149,
+          "violations": {},
+          "plan_time_s": 5.47
+        },
+        "large_04": {
+          "status": "FEASIBLE",
+          "makespan": 132,
+          "violations": {},
+          "plan_time_s": 5.483
+        },
+        "large_05": {
+          "status": "FEASIBLE",
+          "makespan": 148,
+          "violations": {},
+          "plan_time_s": 5.667
+        },
+        "large_06": {
+          "status": "FEASIBLE",
+          "makespan": 132,
+          "violations": {},
+          "plan_time_s": 5.489
+        },
+        "large_07": {
+          "status": "FEASIBLE",
+          "makespan": 137,
+          "violations": {},
+          "plan_time_s": 5.601
+        },
+        "large_08": {
+          "status": "FEASIBLE",
+          "makespan": 134,
+          "violations": {},
+          "plan_time_s": 5.526
+        },
+        "large_09": {
+          "status": "FEASIBLE",
+          "makespan": 136,
+          "violations": {},
+          "plan_time_s": 5.455
+        }
+      },
+      "zero_noise": {
+        "rigid": {
+          "runs": 30,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 1.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 0,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 116.77,
+          "events": 1307,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0047,
+          "latency_p99_ms": 0.0123,
+          "latency_max_ms": 15.0256
+        },
+        "status": {
+          "runs": 30,
+          "zero_window_violation_rate": 0.8333,
+          "zero_checker_violation_rate": 0.8333,
+          "mean_max_wait_violations": 0.2667,
+          "mean_deadline_violations": 0,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 116.77,
+          "events": 1332,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0047,
+          "latency_p99_ms": 0.0114,
+          "latency_max_ms": 20.0567
+        },
+        "status_gated": {
+          "runs": 30,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 1.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 0,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 116.77,
+          "events": 1307,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0049,
+          "latency_p99_ms": 0.011,
+          "latency_max_ms": 16.0828
+        },
+        "status_repair": {
+          "runs": 30,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 1.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 0,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 116.77,
+          "events": 1307,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0073,
+          "latency_p99_ms": 0.1152,
+          "latency_max_ms": 16.034
+        }
+      },
+      "by_sigma": {
+        "0.1": {
+          "rigid": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.834,
+            "zero_checker_violation_rate": 0.7987,
+            "mean_max_wait_violations": 0.2193,
+            "mean_deadline_violations": 0.0367,
+            "mean_makespan_ratio": 1.0458,
+            "mean_realized_makespan": 122.26,
+            "events": 81224,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0049,
+            "latency_p99_ms": 0.0124,
+            "latency_max_ms": 24.0481
+          },
+          "status": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.706,
+            "zero_checker_violation_rate": 0.6753,
+            "mean_max_wait_violations": 0.494,
+            "mean_deadline_violations": 0.0327,
+            "mean_makespan_ratio": 1.0394,
+            "mean_realized_makespan": 121.56,
+            "events": 81284,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0047,
+            "latency_p99_ms": 0.0114,
+            "latency_max_ms": 20.0229
+          },
+          "status_gated": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.8153,
+            "zero_checker_violation_rate": 0.78,
+            "mean_max_wait_violations": 0.244,
+            "mean_deadline_violations": 0.0367,
+            "mean_makespan_ratio": 1.0471,
+            "mean_realized_makespan": 122.43,
+            "events": 81326,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0049,
+            "latency_p99_ms": 0.0124,
+            "latency_max_ms": 26.2879
+          },
+          "status_repair": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.9693,
+            "zero_checker_violation_rate": 0.9333,
+            "mean_max_wait_violations": 0.0327,
+            "mean_deadline_violations": 0.036,
+            "mean_makespan_ratio": 1.0706,
+            "mean_realized_makespan": 125.66,
+            "events": 81912,
+            "replan_triggers": 784,
+            "replans_adopted": 692,
+            "replan_trigger_rate_per_event": 0.0096,
+            "latency_p50_ms": 0.0289,
+            "latency_p99_ms": 2.2803,
+            "latency_max_ms": 240.9407
+          }
+        },
+        "0.2": {
+          "rigid": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.5853,
+            "zero_checker_violation_rate": 0.5387,
+            "mean_max_wait_violations": 0.8187,
+            "mean_deadline_violations": 0.0833,
+            "mean_makespan_ratio": 1.1123,
+            "mean_realized_makespan": 130.12,
+            "events": 87224,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0047,
+            "latency_p99_ms": 0.0113,
+            "latency_max_ms": 24.0289
+          },
+          "status": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.5347,
+            "zero_checker_violation_rate": 0.498,
+            "mean_max_wait_violations": 1.046,
+            "mean_deadline_violations": 0.0713,
+            "mean_makespan_ratio": 1.1026,
+            "mean_realized_makespan": 129.07,
+            "events": 87233,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0046,
+            "latency_p99_ms": 0.0109,
+            "latency_max_ms": 12.0326
+          },
+          "status_gated": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.5667,
+            "zero_checker_violation_rate": 0.5207,
+            "mean_max_wait_violations": 0.8693,
+            "mean_deadline_violations": 0.0833,
+            "mean_makespan_ratio": 1.1141,
+            "mean_realized_makespan": 130.36,
+            "events": 87396,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0048,
+            "latency_p99_ms": 0.0115,
+            "latency_max_ms": 16.0378
+          },
+          "status_repair": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.9187,
+            "zero_checker_violation_rate": 0.8607,
+            "mean_max_wait_violations": 0.086,
+            "mean_deadline_violations": 0.0693,
+            "mean_makespan_ratio": 1.1575,
+            "mean_realized_makespan": 136.31,
+            "events": 88398,
+            "replan_triggers": 2951,
+            "replans_adopted": 2583,
+            "replan_trigger_rate_per_event": 0.0334,
+            "latency_p50_ms": 0.0501,
+            "latency_p99_ms": 7.2066,
+            "latency_max_ms": 958.42
+          }
+        },
+        "0.3": {
+          "rigid": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.452,
+            "zero_checker_violation_rate": 0.4073,
+            "mean_max_wait_violations": 1.5287,
+            "mean_deadline_violations": 0.1853,
+            "mean_makespan_ratio": 1.1995,
+            "mean_realized_makespan": 140.42,
+            "events": 91082,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0048,
+            "latency_p99_ms": 0.0115,
+            "latency_max_ms": 16.0306
+          },
+          "status": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.4347,
+            "zero_checker_violation_rate": 0.3987,
+            "mean_max_wait_violations": 1.6733,
+            "mean_deadline_violations": 0.1747,
+            "mean_makespan_ratio": 1.1874,
+            "mean_realized_makespan": 139.11,
+            "events": 91103,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0047,
+            "latency_p99_ms": 0.0108,
+            "latency_max_ms": 8.0297
+          },
+          "status_gated": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.4373,
+            "zero_checker_violation_rate": 0.3933,
+            "mean_max_wait_violations": 1.5893,
+            "mean_deadline_violations": 0.1913,
+            "mean_makespan_ratio": 1.2016,
+            "mean_realized_makespan": 140.69,
+            "events": 91138,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0049,
+            "latency_p99_ms": 0.0115,
+            "latency_max_ms": 9.9638
+          },
+          "status_repair": {
+            "runs": 1500,
+            "zero_window_violation_rate": 0.8613,
+            "zero_checker_violation_rate": 0.7827,
+            "mean_max_wait_violations": 0.1687,
+            "mean_deadline_violations": 0.112,
+            "mean_makespan_ratio": 1.2513,
+            "mean_realized_makespan": 147.48,
+            "events": 91966,
+            "replan_triggers": 5468,
+            "replans_adopted": 4674,
+            "replan_trigger_rate_per_event": 0.0595,
+            "latency_p50_ms": 0.0582,
+            "latency_p99_ms": 4.0809,
+            "latency_max_ms": 900.0296
+          }
+        }
+      },
+      "resolve_subset_sigma_0.2": {
+        "instances": [
+          "medium_00",
+          "medium_01",
+          "medium_02",
+          "medium_03",
+          "medium_04",
+          "medium_05",
+          "medium_06",
+          "medium_07",
+          "medium_08",
+          "medium_09"
+        ],
+        "cpsat_resolve": {
+          "runs": 50,
+          "zero_window_violation_rate": 0.9,
+          "zero_checker_violation_rate": 0.74,
+          "mean_max_wait_violations": 0.14,
+          "mean_deadline_violations": 0.16,
+          "mean_makespan_ratio": 1.0977,
+          "mean_realized_makespan": 144.26,
+          "events": 2867,
+          "replan_triggers": 95,
+          "replans_adopted": 75,
+          "replan_trigger_rate_per_event": 0.0331,
+          "latency_p50_ms": 0.0483,
+          "latency_p99_ms": 26.6061,
+          "latency_max_ms": 526.3725
+        },
+        "status_repair_same_runs": {
+          "runs": 50,
+          "zero_window_violation_rate": 0.9,
+          "zero_checker_violation_rate": 0.74,
+          "mean_max_wait_violations": 0.1,
+          "mean_deadline_violations": 0.16,
+          "mean_makespan_ratio": 1.1373,
+          "mean_realized_makespan": 149.54,
+          "events": 2907,
+          "replan_triggers": 118,
+          "replans_adopted": 101,
+          "replan_trigger_rate_per_event": 0.0406,
+          "latency_p50_ms": 0.046,
+          "latency_p99_ms": 5.4862,
+          "latency_max_ms": 10.0266
+        }
+      }
+    },
+    "planted_20": {
+      "instances": 20,
+      "plans_feasible": 20,
+      "plan_mean_makespan": 146.25,
+      "plan_hard_violation_instances": 0,
+      "plans": {
+        "planted_medium_00": {
+          "status": "OPTIMAL",
+          "makespan": 134,
+          "violations": {},
+          "plan_time_s": 0.139
+        },
+        "planted_medium_01": {
+          "status": "OPTIMAL",
+          "makespan": 141,
+          "violations": {},
+          "plan_time_s": 0.18
+        },
+        "planted_medium_02": {
+          "status": "OPTIMAL",
+          "makespan": 137,
+          "violations": {},
+          "plan_time_s": 0.192
+        },
+        "planted_medium_03": {
+          "status": "OPTIMAL",
+          "makespan": 163,
+          "violations": {},
+          "plan_time_s": 0.311
+        },
+        "planted_medium_04": {
+          "status": "OPTIMAL",
+          "makespan": 127,
+          "violations": {},
+          "plan_time_s": 0.119
+        },
+        "planted_medium_05": {
+          "status": "OPTIMAL",
+          "makespan": 139,
+          "violations": {},
+          "plan_time_s": 0.118
+        },
+        "planted_medium_06": {
+          "status": "OPTIMAL",
+          "makespan": 159,
+          "violations": {},
+          "plan_time_s": 0.156
+        },
+        "planted_medium_07": {
+          "status": "OPTIMAL",
+          "makespan": 143,
+          "violations": {},
+          "plan_time_s": 0.199
+        },
+        "planted_medium_08": {
+          "status": "OPTIMAL",
+          "makespan": 143,
+          "violations": {},
+          "plan_time_s": 0.197
+        },
+        "planted_medium_09": {
+          "status": "OPTIMAL",
+          "makespan": 143,
+          "violations": {},
+          "plan_time_s": 0.192
+        },
+        "planted_large_00": {
+          "status": "OPTIMAL",
+          "makespan": 151,
+          "violations": {},
+          "plan_time_s": 1.901
+        },
+        "planted_large_01": {
+          "status": "OPTIMAL",
+          "makespan": 152,
+          "violations": {},
+          "plan_time_s": 0.392
+        },
+        "planted_large_02": {
+          "status": "OPTIMAL",
+          "makespan": 161,
+          "violations": {},
+          "plan_time_s": 1.264
+        },
+        "planted_large_03": {
+          "status": "OPTIMAL",
+          "makespan": 139,
+          "violations": {},
+          "plan_time_s": 0.6
+        },
+        "planted_large_04": {
+          "status": "OPTIMAL",
+          "makespan": 144,
+          "violations": {},
+          "plan_time_s": 0.421
+        },
+        "planted_large_05": {
+          "status": "OPTIMAL",
+          "makespan": 150,
+          "violations": {},
+          "plan_time_s": 1.359
+        },
+        "planted_large_06": {
+          "status": "OPTIMAL",
+          "makespan": 145,
+          "violations": {},
+          "plan_time_s": 0.468
+        },
+        "planted_large_07": {
+          "status": "OPTIMAL",
+          "makespan": 147,
+          "violations": {},
+          "plan_time_s": 0.739
+        },
+        "planted_large_08": {
+          "status": "OPTIMAL",
+          "makespan": 158,
+          "violations": {},
+          "plan_time_s": 0.918
+        },
+        "planted_large_09": {
+          "status": "OPTIMAL",
+          "makespan": 149,
+          "violations": {},
+          "plan_time_s": 0.531
+        }
+      },
+      "zero_noise": {
+        "rigid": {
+          "runs": 20,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 1.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 0,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 146.25,
+          "events": 1170,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0049,
+          "latency_p99_ms": 0.0095,
+          "latency_max_ms": 0.0115
+        },
+        "status": {
+          "runs": 20,
+          "zero_window_violation_rate": 0.3,
+          "zero_checker_violation_rate": 0.3,
+          "mean_max_wait_violations": 2.25,
+          "mean_deadline_violations": 0,
+          "mean_makespan_ratio": 0.9997,
+          "mean_realized_makespan": 146.2,
+          "events": 1168,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0048,
+          "latency_p99_ms": 0.0096,
+          "latency_max_ms": 8.0111
+        },
+        "status_gated": {
+          "runs": 20,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 1.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 0,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 146.25,
+          "events": 1170,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0051,
+          "latency_p99_ms": 0.0099,
+          "latency_max_ms": 8.016
+        },
+        "status_repair": {
+          "runs": 20,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 1.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 0,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 146.25,
+          "events": 1170,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0073,
+          "latency_p99_ms": 0.1472,
+          "latency_max_ms": 8.0187
+        }
+      },
+      "by_sigma": {
+        "0.1": {
+          "rigid": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.007,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 6.983,
+            "mean_deadline_violations": 6.761,
+            "mean_makespan_ratio": 1.0393,
+            "mean_realized_makespan": 152.01,
+            "events": 70355,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0049,
+            "latency_p99_ms": 0.0111,
+            "latency_max_ms": 8.0603
+          },
+          "status": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.021,
+            "zero_checker_violation_rate": 0.003,
+            "mean_max_wait_violations": 5.925,
+            "mean_deadline_violations": 5.873,
+            "mean_makespan_ratio": 1.035,
+            "mean_realized_makespan": 151.38,
+            "events": 70190,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0048,
+            "latency_p99_ms": 0.0104,
+            "latency_max_ms": 13.9191
+          },
+          "status_gated": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.029,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 5.437,
+            "mean_deadline_violations": 7.052,
+            "mean_makespan_ratio": 1.043,
+            "mean_realized_makespan": 152.54,
+            "events": 70460,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.005,
+            "latency_p99_ms": 0.0117,
+            "latency_max_ms": 13.9504
+          },
+          "status_repair": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.311,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 1.339,
+            "mean_deadline_violations": 7.34,
+            "mean_makespan_ratio": 1.1326,
+            "mean_realized_makespan": 165.69,
+            "events": 71995,
+            "replan_triggers": 10996,
+            "replans_adopted": 6433,
+            "replan_trigger_rate_per_event": 0.1527,
+            "latency_p50_ms": 0.0388,
+            "latency_p99_ms": 7.5453,
+            "latency_max_ms": 632.8149
+          }
+        },
+        "0.2": {
+          "rigid": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 10.383,
+            "mean_deadline_violations": 10.442,
+            "mean_makespan_ratio": 1.0998,
+            "mean_realized_makespan": 160.9,
+            "events": 75861,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.005,
+            "latency_p99_ms": 0.0107,
+            "latency_max_ms": 8.0898
+          },
+          "status": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.006,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 8.369,
+            "mean_deadline_violations": 9.572,
+            "mean_makespan_ratio": 1.0936,
+            "mean_realized_makespan": 159.99,
+            "events": 75761,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0049,
+            "latency_p99_ms": 0.0104,
+            "latency_max_ms": 8.6047
+          },
+          "status_gated": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.004,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 8.166,
+            "mean_deadline_violations": 10.562,
+            "mean_makespan_ratio": 1.1055,
+            "mean_realized_makespan": 161.7,
+            "events": 76044,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0051,
+            "latency_p99_ms": 0.0109,
+            "latency_max_ms": 12.0128
+          },
+          "status_repair": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.155,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 2.47,
+            "mean_deadline_violations": 9.289,
+            "mean_makespan_ratio": 1.1814,
+            "mean_realized_makespan": 172.8,
+            "events": 76858,
+            "replan_triggers": 21458,
+            "replans_adopted": 11348,
+            "replan_trigger_rate_per_event": 0.2792,
+            "latency_p50_ms": 0.0797,
+            "latency_p99_ms": 8.151,
+            "latency_max_ms": 618.6101
+          }
+        },
+        "0.3": {
+          "rigid": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 12.24,
+            "mean_deadline_violations": 12.602,
+            "mean_makespan_ratio": 1.1816,
+            "mean_realized_makespan": 172.9,
+            "events": 79181,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0051,
+            "latency_p99_ms": 0.0107,
+            "latency_max_ms": 4.6175
+          },
+          "status": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.003,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 9.956,
+            "mean_deadline_violations": 11.914,
+            "mean_makespan_ratio": 1.174,
+            "mean_realized_makespan": 171.79,
+            "events": 79350,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0049,
+            "latency_p99_ms": 0.01,
+            "latency_max_ms": 4.0311
+          },
+          "status_gated": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.001,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 9.879,
+            "mean_deadline_violations": 12.568,
+            "mean_makespan_ratio": 1.1885,
+            "mean_realized_makespan": 173.87,
+            "events": 79451,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0051,
+            "latency_p99_ms": 0.0107,
+            "latency_max_ms": 4.2617
+          },
+          "status_repair": {
+            "runs": 1000,
+            "zero_window_violation_rate": 0.095,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 3.61,
+            "mean_deadline_violations": 10.616,
+            "mean_makespan_ratio": 1.2415,
+            "mean_realized_makespan": 181.59,
+            "events": 79676,
+            "replan_triggers": 30288,
+            "replans_adopted": 14733,
+            "replan_trigger_rate_per_event": 0.3801,
+            "latency_p50_ms": 0.1071,
+            "latency_p99_ms": 6.0502,
+            "latency_max_ms": 385.796
+          }
+        }
+      }
+    },
+    "overnight_120": {
+      "instances": 1,
+      "plans_feasible": 0,
+      "plan_mean_makespan": null,
+      "plan_hard_violation_instances": 0,
+      "plans": {
+        "overnight_120": {
+          "status": "FEASIBLE",
+          "makespan": 1175,
+          "violations": {
+            "deadline": 18
+          },
+          "plan_time_s": 2.716
+        }
+      },
+      "zero_noise": {
+        "rigid": {
+          "runs": 1,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 0.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 18,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 1175,
+          "events": 449,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.017,
+          "latency_p99_ms": 0.0388,
+          "latency_max_ms": 8.0434
+        },
+        "status": {
+          "runs": 1,
+          "zero_window_violation_rate": 0.0,
+          "zero_checker_violation_rate": 0.0,
+          "mean_max_wait_violations": 22,
+          "mean_deadline_violations": 18,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 1175,
+          "events": 445,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0176,
+          "latency_p99_ms": 0.0357,
+          "latency_max_ms": 12.0622
+        },
+        "status_gated": {
+          "runs": 1,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 0.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 18,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 1175,
+          "events": 449,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0163,
+          "latency_p99_ms": 0.0349,
+          "latency_max_ms": 8.0789
+        },
+        "status_repair": {
+          "runs": 1,
+          "zero_window_violation_rate": 1.0,
+          "zero_checker_violation_rate": 0.0,
+          "mean_max_wait_violations": 0,
+          "mean_deadline_violations": 18,
+          "mean_makespan_ratio": 1.0,
+          "mean_realized_makespan": 1175,
+          "events": 449,
+          "replan_triggers": 0,
+          "replans_adopted": 0,
+          "replan_trigger_rate_per_event": 0.0,
+          "latency_p50_ms": 0.0282,
+          "latency_p99_ms": 0.0531,
+          "latency_max_ms": 9.097
+        }
+      },
+      "by_sigma": {
+        "0.1": {
+          "rigid": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 23.68,
+            "mean_deadline_violations": 19.98,
+            "mean_makespan_ratio": 1.0274,
+            "mean_realized_makespan": 1207.2,
+            "events": 27501,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0169,
+            "latency_p99_ms": 0.0371,
+            "latency_max_ms": 4.0795
+          },
+          "status": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 23.64,
+            "mean_deadline_violations": 19.92,
+            "mean_makespan_ratio": 1.0266,
+            "mean_realized_makespan": 1206.22,
+            "events": 27482,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.017,
+            "latency_p99_ms": 0.0342,
+            "latency_max_ms": 4.0657
+          },
+          "status_gated": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 22.22,
+            "mean_deadline_violations": 19.98,
+            "mean_makespan_ratio": 1.028,
+            "mean_realized_makespan": 1207.9,
+            "events": 27479,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0171,
+            "latency_p99_ms": 0.036,
+            "latency_max_ms": 4.4368
+          },
+          "status_repair": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.22,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 2.06,
+            "mean_deadline_violations": 21.48,
+            "mean_makespan_ratio": 1.007,
+            "mean_realized_makespan": 1183.2,
+            "events": 27407,
+            "replan_triggers": 4669,
+            "replans_adopted": 4309,
+            "replan_trigger_rate_per_event": 0.1704,
+            "latency_p50_ms": 0.2629,
+            "latency_p99_ms": 34.7173,
+            "latency_max_ms": 189.8278
+          }
+        },
+        "0.2": {
+          "rigid": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 29.56,
+            "mean_deadline_violations": 24.66,
+            "mean_makespan_ratio": 1.0707,
+            "mean_realized_makespan": 1258.1,
+            "events": 29645,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0167,
+            "latency_p99_ms": 0.0325,
+            "latency_max_ms": 0.063
+          },
+          "status": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 29.5,
+            "mean_deadline_violations": 24.46,
+            "mean_makespan_ratio": 1.0698,
+            "mean_realized_makespan": 1257.04,
+            "events": 29660,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0165,
+            "latency_p99_ms": 0.0312,
+            "latency_max_ms": 0.0682
+          },
+          "status_gated": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 29.44,
+            "mean_deadline_violations": 24.68,
+            "mean_makespan_ratio": 1.0724,
+            "mean_realized_makespan": 1260.04,
+            "events": 29696,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0167,
+            "latency_p99_ms": 0.0313,
+            "latency_max_ms": 0.7844
+          },
+          "status_repair": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.06,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 2.86,
+            "mean_deadline_violations": 25.64,
+            "mean_makespan_ratio": 1.0442,
+            "mean_realized_makespan": 1226.9,
+            "events": 29388,
+            "replan_triggers": 8372,
+            "replans_adopted": 7735,
+            "replan_trigger_rate_per_event": 0.2849,
+            "latency_p50_ms": 0.5899,
+            "latency_p99_ms": 20.9583,
+            "latency_max_ms": 141.7087
+          }
+        },
+        "0.3": {
+          "rigid": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 35.76,
+            "mean_deadline_violations": 30,
+            "mean_makespan_ratio": 1.1298,
+            "mean_realized_makespan": 1327.54,
+            "events": 30646,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0169,
+            "latency_p99_ms": 0.0317,
+            "latency_max_ms": 0.0778
+          },
+          "status": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 35.84,
+            "mean_deadline_violations": 29.76,
+            "mean_makespan_ratio": 1.1286,
+            "mean_realized_makespan": 1326.14,
+            "events": 30647,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0169,
+            "latency_p99_ms": 0.0328,
+            "latency_max_ms": 3.7441
+          },
+          "status_gated": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.0,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 36.22,
+            "mean_deadline_violations": 30.04,
+            "mean_makespan_ratio": 1.1321,
+            "mean_realized_makespan": 1330.24,
+            "events": 30628,
+            "replan_triggers": 0,
+            "replans_adopted": 0,
+            "replan_trigger_rate_per_event": 0.0,
+            "latency_p50_ms": 0.0173,
+            "latency_p99_ms": 0.0327,
+            "latency_max_ms": 0.9392
+          },
+          "status_repair": {
+            "runs": 50,
+            "zero_window_violation_rate": 0.02,
+            "zero_checker_violation_rate": 0.0,
+            "mean_max_wait_violations": 4.5,
+            "mean_deadline_violations": 28.94,
+            "mean_makespan_ratio": 1.0847,
+            "mean_realized_makespan": 1274.56,
+            "events": 30156,
+            "replan_triggers": 11748,
+            "replans_adopted": 10697,
+            "replan_trigger_rate_per_event": 0.3896,
+            "latency_p50_ms": 0.7978,
+            "latency_p99_ms": 26.7254,
+            "latency_max_ms": 161.3674
+          }
+        }
+      }
+    }
+  },
+  "criteria_sigma_0.2": {
+    "v1_suite_30": {
+      "c_zero_window_rate_ge_0_95": false,
+      "c_mean_makespan_within_10pct": false,
+      "c_p99_latency_lt_20ms": true,
+      "b_matches_c_zero_window_rate": false,
+      "a_breaks_at_least_one_window": true
+    },
+    "planted_20": {
+      "c_zero_window_rate_ge_0_95": false,
+      "c_mean_makespan_within_10pct": false,
+      "c_p99_latency_lt_20ms": true,
+      "b_matches_c_zero_window_rate": false,
+      "a_breaks_at_least_one_window": true
+    }
+  },
+  "total_time_s": 854.2
+}
