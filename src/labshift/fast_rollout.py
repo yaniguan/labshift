@@ -2480,10 +2480,10 @@ def batched_priority_rollout(
     )
     chk = check_schedule(instance, cand_sched)
 
-    if not chk.feasible and int(tot_v[best_k]) == 0:
+    if not chk.feasible:
         rep = solve_greedy_repair(instance)
         rep_chk = check_schedule(instance, rep)
-        if rep_chk.feasible:
+        if rep_chk.feasible or len(rep_chk.violations) < len(chk.violations):
             cand_sched = rep
             chk = rep_chk
             cand_ms = max((op.end for op in rep.ops), default=0)
@@ -2850,9 +2850,12 @@ def repair_live_instrument_delay(
             if (
                 isinstance(offline_duration_s, bool)
                 or not isinstance(offline_duration_s, (int, float))
+                or not math.isfinite(offline_duration_s)
                 or offline_duration_s < 0
             ):
-                raise ValueError(f"'offline_duration_s' must be >= 0, got {offline_duration_s!r}.")
+                raise ValueError(
+                    f"'offline_duration_s' must be a finite number >= 0, got {offline_duration_s!r}."
+                )
             off_ticks = int(math.ceil(float(offline_duration_s) / float(time_scale_s) - 1e-12))
             offline_end = t_now + max(delta_ticks, off_ticks)
             delta_ticks = max(delta_ticks, off_ticks)
@@ -2874,6 +2877,11 @@ def repair_live_instrument_delay(
         if delayed_op is not None:
             if delayed_op not in nom_by_key:
                 raise ValueError(f"'delayed_op' {delayed_op!r} not found in active_schedule.")
+            if nom_by_key[delayed_op].instrument != instrument:
+                raise ValueError(
+                    f"'delayed_op' {delayed_op!r} runs on "
+                    f"{nom_by_key[delayed_op].instrument!r}, not on {instrument!r}."
+                )
             elongated_key = delayed_op
         else:
             running_cands = [
