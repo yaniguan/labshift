@@ -1,0 +1,259 @@
+<!-- Verbatim CC-BY-4.0 fixture from 10.5281/zenodo.15080399 (XDL_2_5ax_Synthesis.xdl) -->
+<XDL>
+
+<Blueprint id='ThreadAndCap'>
+  <Hardware>
+    <Component id='reactor' type='reactor' />
+  </Hardware>
+  <Reagents>
+    <Reagent name='acid' role='acid' />
+    <Reagent name='macrocycle' />
+    <Reagent name='cap' />
+    <Reagnet name='solvent' role='solvent' />
+  </Reagents>
+  <Procedure base_scale='1.0 mmol / eq'>
+    <Add
+      reagent='macrocycle'
+      vessel='reactor'
+      amount='1 mmol / eq'
+      stir='True'
+    />
+    <Add
+      reagent='acid'
+      vessel='reactor'
+      amount='2 mmol / eq'
+      stir='True'
+    />
+    <Add
+      reagent='cap'
+      vessel='reactor'
+      amount='1.2 mmol / eq'
+      stir='True'
+    />
+    <Evaporate
+      vessel='reactor'
+      temp='40 °C'
+      pressure='500 mbar'
+      time='15 min'
+    />
+    <Add
+      reagent='solvent'
+      vessel='reactor'
+      volume='10 mL'
+      stir='True'
+    />
+    <Stir
+      vessel='reactor'
+      time='16 h'
+    />
+  </Procedure>
+</Blueprint>
+
+<Synthesis>
+  <Hardware>
+    <Component id='rotavap' type='rotavap' />
+    <Component id='C815' type='chromatography_system' />
+    <Component id='flask_dcm' type='flask' />
+    <Component id='flask_CHCl3' type='flask' />
+  </Hardware>
+
+  <Reagents>
+
+    <Reagent name='water' role='solvent' />
+    <Reagent name='methanol' role='solvent' />
+    <Reagent name='dcm' role='solvent' />
+    <Reagent name='CHCl3' role='solvent' />
+
+    <Reagent name='nmr_standard' concentration='0.01 mol/L' />
+    <Reagent name='TFA' concentration='0.06 mol/L' />
+    <Reagent name='crown_ether' concentration='0.03 mol/L' />
+    <Reagent name='isocyanate' concentration='0.03 mol/L' />
+
+  </Reagents>
+
+  <Parameters>
+    <Parameter id='product_amount' type='amount' value='0.3 mmol'/>
+  </Parameters>
+
+  <Procedure>
+
+    <PreparativeChromatography
+      chromatography_system='C815'
+      crude_material_vessel='rotavap'
+      crude_material_volume='10 mL'
+      crude_material_volume_excess='1.0'
+      dissolution_time='5 min'
+      washing_solvent='dcm'
+      washing_volume='5 mL'
+      washing_repeats='1'
+      product_vessel='rotavap'
+      clean_product_vessel='True'
+      cleaning_repeats='1'
+      cleaning_solvent_1='dcm'
+      column='column_NP'
+      baseline_correction='False'
+      solvents="['', '', '_methanol', '_dcm']"
+      equilibration_gradient_coordinates='[[0, [0, 0, 0, 100]],
+                                           [3, [0, 0, 0, 100]]]'
+      gradient_coordinates='[[0, [0, 0, 0, 100]],
+                             [10, [0, 0, 0, 100]],
+                             [20, [0, 0, 10, 90]],
+                             [25, [0, 0, 10, 90]]]'
+      use_detectors="['UV1']"
+      detector_thresholds='[0.1]'
+      start_collection_after_cv='5'
+      fraction_trays="['left']"
+    />
+    <Evaporate
+        vessel='rotavap'
+        temp='40 °C'
+        pressure='500 mbar'
+        time='15 min'
+    />
+
+    <ResetHandling
+        solvent='methanol'
+    />
+    <ResetHandling
+        solvent='water'
+    />
+    <ResetHandling
+        solvent='methanol'
+    />
+    <ResetHandling
+        solvent='CHCl3'
+        repeats='6'
+    />
+    <FlowCellSampling
+        exp_code='shim_CHCl3'
+        sample_vessel='flask_CHCl3'
+        analysis_node='nmr'
+        recycle_sample='False'
+        method_props='{
+            "protocol": "SHIM 1H SAMPLE",
+            "protocol_options": {
+                "SampleReference": 7.26,
+                "Shim": "QuickShimAll"
+            }
+        }'
+    />
+
+    <Add
+        reagent='nmr_standard'
+        amount='0.1 mmol'
+        vessel='rotavap'
+        stir='True'
+    />
+
+    <Stir
+        vessel='rotavap'
+        time='5 min'
+    />
+
+    <FlowCellSampling
+        exp_code='diaminerot_v12_diamine_ant_yield_purr'
+        sample_vessel='rotavap'
+        analysis_node='nmr'
+    />
+    <DetermineNMRRatio
+        signal='(4.0, 3.4)'
+        reference='(0.5, 0.1)'
+        theoretical_ratio='0.3333'
+        param_id='par.product_amount'
+        param_type='amount'
+        nmr='nmr'
+        solvent_signal='7.26'
+        solvent_reference='highest'
+        scaling_factor='0.3'
+    />
+
+    <Repeat repeats='1' queue='A'>
+        <ThreadAndCap
+            reactor='rotavap'
+
+            acid='TFA'
+            macrocycle='crown_ether'
+            cap='isocyanate'
+            solvent='dcm'
+
+            equiv_reference='isocyanate'
+            equiv_amount='product_amount'
+        />
+    </Repeat>
+
+    <Evaporate
+        vessel='rotavap'
+        temp='40 °C'
+        pressure='500 mbar'
+        time='15 min'
+    />
+    <Evaporate
+        vessel='rotavap'
+        temp='40 °C'
+        pressure='300 mbar'
+        time='5 min'
+    />
+
+    <PreparativeChromatography
+      chromatography_system='C815'
+      crude_material_vessel='rotavap'
+      crude_material_volume='10 mL'
+      crude_material_volume_excess='1.0'
+      dissolution_time='5 min'
+      washing_solvent='dcm'
+      washing_volume='5 mL'
+      washing_repeats='1'
+      product_vessel='rotavap'
+      clean_product_vessel='True'
+      cleaning_repeats='1'
+      cleaning_solvent_1='dcm'
+      column='column_NP2'
+      baseline_correction='False'
+      solvents="['', '', '_methanol', '_dcm']"
+      equilibration_gradient_coordinates='[[0, [0, 0, 0, 100]],
+                                           [3, [0, 0, 0, 100]]]'
+      gradient_coordinates='[[0, [0, 0, 0, 100]],
+                             [10, [0, 0, 0, 100]],
+                             [20, [0, 0, 10, 90]],
+                             [25, [0, 0, 10, 90]]]'
+      use_detectors="['UV1']"
+      detector_thresholds='[0.1]'
+      start_collection_after_cv='5'
+      fraction_trays="['left']"
+    />
+    <Evaporate
+        vessel='rotavap'
+        temp='40 °C'
+        pressure='500 mbar'
+        time='15 min'
+    />
+
+    <PreparativeChromatography
+      chromatography_system='C815'
+      crude_material_vessel='rotavap'
+      crude_material_volume='10 mL'
+      crude_material_volume_excess='1.0'
+      dissolution_time='5 min'
+      washing_solvent='dcm'
+      washing_volume='5 mL'
+      washing_repeats='1'
+      cleaning_solvent_1='dcm'
+      column='column_SEC'
+      baseline_correction='False'
+      solvents="['', '', '_methanol', '_dcm']"
+      equilibration_gradient_coordinates='[[0, [0, 0, 0, 100]],
+                                           [1, [0, 0, 0, 100]]]'
+      flow_rate_equilibration='20'
+      gradient_coordinates='[[0, [0, 0, 0, 100]],
+                             [3, [0, 0, 0, 100]]]'
+      gradient_resolution='100'
+      use_detectors="['UV1']"
+      detector_thresholds='[0.1]'
+      fraction_trays="['right']"
+    />
+
+  </Procedure>
+
+</Synthesis>
+
+</XDL>

@@ -1,0 +1,527 @@
+<!-- Verbatim CC-BY-4.0 fixture from 10.5281/zenodo.15080399 (XDL_1_4a_Synthesis.xdl) -->
+<XDL>
+
+<Blueprint id='Freebase'>
+    <Hardware>
+        <Component id="reactor" type="reactor"/>
+    </Hardware>
+
+    <Reagents>
+        <Reagent name='water' role='solvent' />
+        <Reagent name='dcm' role='solvent' />
+
+        <Reagent name='amine_hydrochloride' solid='True' />
+        <Reagent name='NaOH_aq' />
+    </Reagents>
+
+    <Procedure base_scale="1.0 mmol / eq">
+        <Add
+            reagent='amine_hydrochloride'
+            amount='1.0 mmol / eq'
+            vessel='reactor'
+        />
+        <Add
+            reagent='NaOH_aq'
+            amount='1.2 mmol / eq'
+            vessel='reactor'
+        />
+        <Add
+            reagent='water'
+            amount='3 mL / eq'
+            vessel='reactor'
+            stir='True'
+        />
+        <Add
+            reagent='dcm'
+            amount='3 mL / eq'
+            vessel='reactor'
+            stir='True'
+        />
+    </Procedure>
+</Blueprint>
+
+<Blueprint id='RedAmination'>
+    <Hardware>
+        <Component id="reactor1" type="reactor"/>
+        <Component id="reactor2" type="reactor"/>
+    </Hardware>
+
+    <Reagents>
+        <Reagent name='methanol' role='solvent' />
+        <Reagent name='dcm' role='solvent' />
+
+        <Reagent
+            name='amine'
+            solid='True'
+            role='reagent'
+        />
+        <Reagent
+            name='aldehyde'
+            solid='True'
+            role='reagent'
+        />
+        <Reagent
+            name='NaBH4'
+            molecular_weight='37.83 g/mol'
+            solid='True'
+        />
+    </Reagents>
+
+    <Procedure base_scale="1.0 mmol / eq">
+        <Stir
+            vessel='reactor1'
+            time='24 h'
+        />
+        <Transfer
+            from_vessel='reactor1'
+            to_vessel='reactor2'
+            volume='100 mL'
+            rinsing_solvent='dcm'
+            rinsing_volume='5'
+            rinsing_repeats='2'
+            flush_tubing='True'
+        />
+        <Add
+            reagent='methanol'
+            amount='5 mL / eq'
+            vessel='reactor2'
+            time='60 min'
+            stir='True'
+        />
+        <Stir
+            vessel='reactor2'
+            time='120 min'
+        />
+    </Procedure>
+</Blueprint>
+
+<Blueprint id='SeparateEvaporate'>
+    <Hardware>
+        <Component id="reactor" type="reactor"/>
+
+        <Component id="separator" type="separator"/>
+        <Component id="rotavap" type="rotavap"/>
+        <Component id="mgso4" type="cartridge"/>
+
+        <Component id="buffer_flask" type="flask" />
+
+        <Component id="solvent_waste" type="flask" />
+    </Hardware>
+
+    <Reagents>
+        <Reagent name='brine' role='solvent' />
+        <Reagent name='water' role='solvent' />
+        <Reagent name='cleaning_solvent' role='solvent' />
+        <Reagent name='extraction_solvent' role='solvent' />
+        <Reagent name='air' role='solvent' />
+        <Reagent name='HCl_aq' role='solvent' />
+        <Reagent name='NaOH_aq' role='solvent' />
+    </Reagents>
+
+    <Procedure>
+        <Transfer
+            from_vessel='reactor'
+            to_vessel='separator'
+            volume='all'
+            rinsing_solvent='extraction_solvent'
+            rinsing_volume='10'
+            rinsing_repeats='2'
+            flush_tubing='True'
+        />
+        <Add
+            reagent="water"
+            vessel="separator"
+            volume="50 mL"
+        />
+        <Add
+            reagent="NaOH_aq"
+            vessel="separator"
+            volume="20 mL"
+        />
+        <Separate
+            purpose="extract"
+            product_phase="bottom"
+            from_vessel="separator"
+            separation_vessel="separator"
+            to_vessel="buffer_flask"
+            waste_phase_to_vessel="separator"
+        />
+        <Separate
+            purpose="extract"
+            product_phase="bottom"
+            from_vessel="separator"
+            separation_vessel="separator"
+            to_vessel="buffer_flask"
+            solvent="dcm"
+            solvent_volume="25 mL"
+            repeats="1"
+        />
+        <Separate
+            purpose="wash"
+            product_phase="bottom"
+            from_vessel="buffer_flask"
+            separation_vessel="separator"
+            to_vessel="rotavap"
+            through='mgso4'
+            solvent="brine"
+            solvent_volume="25 mL"
+            safe_mode='False'
+        />
+        <Add
+            reagent='water'
+            vessel='solvent_waste'
+            volume='5 mL'
+        />
+        <Add
+            reagent='extraction_solvent'
+            vessel='rotavap'
+            through='mgso4'
+            volume='20 mL'
+        />
+        <Add
+            reagent='air'
+            vessel='rotavap'
+            through='mgso4'
+            volume='20 mL'
+        />
+        <Evaporate
+            vessel='rotavap'
+            temp='40 °C'
+            pressure='500 mbar'
+            time='15 min'
+            queue='A'
+        />
+        <Add
+            reagent='cleaning_solvent'
+            vessel='buffer_flask'
+            volume='10 mL'
+            queue='B'
+        />
+        <Transfer
+            from_vessel='buffer_flask'
+            to_vessel='solvent_waste'
+            volume='10 mL'
+            flush_tubing='True'
+            queue='B'
+        />
+        <Add
+            reagent='extraction_solvent'
+            vessel='buffer_flask'
+            volume='10 mL'
+            queue='B'
+        />
+        <Transfer
+            from_vessel='buffer_flask'
+            to_vessel='solvent_waste'
+            volume='10 mL'
+            flush_tubing='True'
+            queue='B'
+        />
+        <Add
+            reagent='water'
+            vessel='separator'
+            volume='60 mL'
+            queue='B'
+        />
+        <Add
+            reagent='extraction_solvent'
+            vessel='separator'
+            volume='60 mL'
+            queue='B'
+        />
+        <Stir
+            vessel='separator'
+            time='1 min'
+            stir_speed='1000 rpm'
+            queue='B'
+        />
+        <Transfer
+            from_vessel='separator'
+            to_vessel='solvent_waste'
+            volume='130 mL'
+            flush_tubing='True'
+            queue='B'
+        />
+        <CleanVessel
+            vessel='separator'
+            solvent='water'
+            volume='10'
+            stir_time='0'
+            dry='False'
+            repeats='3'
+            queue='B'
+        />
+        <CleanVessel
+            vessel='reactor'
+            solvent='water'
+            volume='50'
+            stir_time='1 min'
+            dry='False'
+            repeats='1'
+            queue='C'
+        />
+        <CleanVessel
+            vessel='reactor'
+            solvent='cleaning_solvent'
+            volume='50'
+            stir_time='1 min'
+            dry='False'
+            repeats='1'
+            queue='C'
+        />
+        <ResetHandling
+            solvent='cleaning_solvent'
+            queue='D'
+        />
+
+    </Procedure>
+</Blueprint>
+
+<Synthesis>
+    <Hardware>
+        <Component id="reactor1" type="reactor"/>
+        <Component id="reactor2" type="reactor"/>
+        <Component id="reactor3" type="reactor"/>
+
+        <Component id="separator" type="separator"/>
+        <Component id="rotavap" type="rotavap"/>
+        <Component id="mgso4" type="cartridge"/>
+
+        <Component id="buffer_flask" type="flask" />
+
+        <Component id="solvent_waste" type="flask" />
+    </Hardware>
+
+    <Reagents>
+        <Reagent name='brine' role='solvent' />
+        <Reagent name='water' role='solvent' />
+        <Reagent name='methanol' role='solvent' />
+        <Reagent name='thf' role='solvent' />
+        <Reagent name='dcm' role='solvent' />
+        <Reagent name='air' role='solvent' />
+        <Reagent name='HCl_aq' role='solvent' concentration='3 mol/L' />
+        <Reagent name='NaOH_aq' role='solvent' concentration='1 mol/L' />
+
+        <Reagent
+            name='4-Nitrobenzylamine hydrochloride'
+            molecular_weight='188.61 g/mol'
+            solid='True' />
+
+        <Reagent
+            name='4-Nitrobenyzlamine'
+            molecular_weight='152.15 g/mol'
+            solid='True'
+            role='reagent'
+        />
+        <Reagent
+            name='9-Anthracenecarboxaldehyde'
+            molecular_weight='206.24 g/mol'
+            solid='True'
+            role='reagent'
+        />
+        <Reagent
+            name='3,5-Dimethylbenzaldehyde'
+            molecular_weight='134.18 g/mol'
+            solid='True'
+            role='reagent'
+        />
+
+        <Reagent
+            name='NaBH4'
+            molecular_weight='37.83 g/mol'
+            solid='True'
+        />
+        <Reagent
+            name='Zinc'
+            molecular_weight='65.38 g/mol'
+            solid='True'
+        />
+        <Reagent
+            name='NH4Cl'
+            molecular_weight='53.49 g/mol'
+            solid='True'
+        />
+    </Reagents>
+
+    <Procedure>
+
+        <Add
+            reagent='3,5-Dimethylbenzaldehyde'
+            amount='3.5 mmol'
+            vessel='reactor1'
+        />
+        <Add
+            reagent='NaBH4'
+            amount='6 mmol'
+            vessel='reactor2'
+        />
+
+        <Freebase
+            reactor='separator'
+
+            water='water'
+            dcm='dcm'
+
+            amine_hydrochloride='4-Nitrobenzylamine hydrochloride'
+            NaOH_aq='NaOH_aq'
+
+            equiv_reference="4-Nitrobenzylamine hydrochloride"
+            equiv_amount="4.0 mmol"
+        />
+
+        <SeparateEvaporate
+            reactor='separator'
+            separator='separator'
+            rotavap='rotavap'
+            mgso4='mgso4'
+            buffer_flask='buffer_flask'
+            solvent_waste='solvent_waste'
+
+            brine='brine'
+            water='water'
+            extraction_solvent='dcm'
+            cleaning_solvent='methanol'
+            air='air'
+            HCl_aq='HCl_aq'
+            NaOH_aq='NaOH_aq'
+        />
+
+        <Dissolve
+            solvent='dcm'
+            vessel='rotavap'
+            volume='10 mL'
+         />
+        <Transfer
+            from_vessel='rotavap'
+            to_vessel='reactor1'
+            volume='30 mL'
+            rinsing_solvent='methanol'
+            rinsing_volume='5 mL'
+            rinsing_repeats='2'
+            flush_tubing='True'
+        />
+
+        <RedAmination
+            reactor1='reactor1'
+            reactor2='reactor2'
+
+            dcm='dcm'
+            methanol='methanol'
+
+            amine='4-Nitrobenyzlamine'
+            aldehyde='3,5-Dimethylbenzaldehyde'
+            NaBH4='NaBH4'
+
+            equiv_reference='3,5-Dimethylbenzaldehyde'
+            equiv_amount='3.5 mmol'
+
+            queue='A' />
+
+        <CleanVessel
+            vessel='rotavap'
+            volume='25'
+            solvent='dcm'
+            dry='False'
+            queue='B'
+        />
+
+        <SeparateEvaporate
+            reactor='reactor2'
+            separator='separator'
+            rotavap='rotavap'
+            mgso4='mgso4'
+            buffer_flask='buffer_flask'
+            solvent_waste='solvent_waste'
+
+            brine='brine'
+            water='water'
+            extraction_solvent='dcm'
+            cleaning_solvent='methanol'
+            air='air'
+            HCl_aq='HCl_aq'
+            NaOH_aq='NaOH_aq'
+        />
+        <Add
+            reagent='Zinc'
+            amount='17.5 mmol'
+            vessel='reactor3'
+        />
+        <Add
+            reagent='NH4Cl'
+            amount='17.5 mmol'
+            vessel='reactor3'
+        />
+        <Dissolve
+            solvent='thf'
+            vessel='rotavap'
+            volume='10 mL'
+            time='5 min'
+        />
+        <Transfer
+            from_vessel='rotavap'
+            to_vessel='reactor3'
+            volume='20 mL'
+            rinsing_solvent='methanol'
+            rinsing_volume='5 mL'
+            rinsing_repeats='2'
+            flush_tubing='True'
+            stir_to_vessel='True'
+        />
+        <Stir
+            vessel='reactor3'
+            time='12 h'
+            stir_speed='1500 rpm'
+            queue='A'
+        />
+        <CleanVessel
+            vessel='rotavap'
+            volume='25'
+            solvent='thf'
+            dry='False'
+            queue='B'
+        />
+        <CleanVessel
+            solvent='dcm'
+            vessel='reactor1'
+            volume='20 mL'
+            queue='C'
+        />
+        <Transfer
+            from_vessel='reactor3'
+            to_vessel='separator'
+            volume='20 mL'
+            rinsing_solvent='dcm'
+            rinsing_volume='10'
+            rinsing_repeats='4'
+            flush_tubing='True'
+            stir_from_vessel='True'
+        />
+
+        <SeparateEvaporate
+            reactor='reactor3'
+            separator='separator'
+            rotavap='rotavap'
+            mgso4='mgso4'
+            buffer_flask='buffer_flask'
+            solvent_waste='solvent_waste'
+
+            brine='brine'
+            water='water'
+            extraction_solvent='dcm'
+            cleaning_solvent='methanol'
+            air='air'
+            HCl_aq='HCl_aq'
+            NaOH_aq='NaOH_aq'
+        />
+        <CleanVessel
+            vessel='reactor3'
+            volume='25 mL'
+            solvent='HCl_aq'
+            stir_speed='1500 rpm'
+            repeats='1'
+        />
+
+    </Procedure>
+</Synthesis>
+
+</XDL>
