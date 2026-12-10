@@ -20,6 +20,7 @@ Each job is a chain of operations with integer-minute durations (`>= 1`), releas
 - A seeded synthetic and **planted-schedule** instance generator (`small`, `medium`, `large`, `hard`, `--ensure-feasible`, and `--planted`), a fixed 30-instance v1 suite in `benchmarks/`, and a 20-instance planted hard suite in `benchmarks/planted/` (with witness schedules in `benchmarks/planted_witnesses/`)
 - Protocol adapters (`job_from_protocol`, `job_from_stepbot_spec`, `instance_from_protocols`, `export_workcell_queue`) bridging `twinstep` and `stepbot` protocols into `labshift` instances and robot dispatch queues, plus open benchmark importers (`labshift.open_benchmarks`) for **PSPLIB (`j30`/`j60`)**, **OR-Library / Taillard JSSP**, and **Opentrons / WLP / BioPlanner** wet-lab campaigns
 - An independent departure-first sweep-line feasibility checker (`check_schedule`) and stdlib combinatorial makespan lower bounds (`makespan_lower_bound` in `labshift.bounds`)
+- A sound pre-solve structural infeasibility screen (`structural_infeasibilities` in `labshift.feasibility`: `max_wait` below transit time, zero-capacity instruments or `robot_arm`, deadline below the job chain), used by `--ensure-feasible` and opt-in via `solve`/`bench --strict`
 - Three zero-dependency stdlib solvers (`greedy`, coupled right-shift `greedy_repair`, and Iterated Greedy / Large Neighborhood Search `lns`), a warm-started OR-Tools CP-SAT solver (`cpsat`), and an optional `PyJobShop` (`>= 0.0.9`) head-to-head adapter (`pyjobshop`)
 - Feasible-only summary metrics, valid lower-bound `gap_pct` for every solver, paired feasible solver comparisons (`--compare`), and an ASCII Gantt chart renderer
 
@@ -65,6 +66,7 @@ labshift/
 │   ├── __init__.py              # Public API exports with PEP 562 lazy cpsat/pyjobshop loading
 │   ├── models.py                # Frozen validated dataclasses & JSON serialization
 │   ├── bounds.py                # Stdlib chain, Jackson/Carlier energetic, & robot_arm lower bounds
+│   ├── feasibility.py           # Sound pre-solve structural infeasibility screen
 │   ├── generator.py             # Workflow templates, presets, & --planted witness generator
 │   ├── protocol.py              # Strict time-unit table & twinstep/stepbot protocol importers
 │   ├── open_benchmarks.py       # JSSP, PSPLIB (.sm/.dat), Opentrons, WLP, & BioPlanner importers

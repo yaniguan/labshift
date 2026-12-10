@@ -10,12 +10,14 @@ from pathlib import Path
 
 from labshift.bench import (
     SOLVER_CHOICES,
+    collect_instance_paths,
     compute_paired_summary,
     format_benchmark_table,
     run_benchmark,
     solve_instance,
 )
 from labshift.checker import check_schedule
+from labshift.feasibility import structural_infeasibilities
 from labshift.gantt import render_gantt
 from labshift.generator import (
      DEFAULT_SUITE_PRESETS,
@@ -82,6 +84,35 @@ def _add_solver_options(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_strict_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help=(
+            "Refuse to solve instances with provable structural infeasibilities (exit 1); "
+            "deadline checks are skipped under --soft-deadlines."
+        ),
+    )
+
+
+def _report_structural(insts: list[tuple[str, Instance]], *, soft_deadlines: bool) -> bool:
+    """Print structural infeasibilities per instance; return True if any were found."""
+    found = False
+    for label, inst in insts:
+        flags = [
+            v
+            for v in structural_infeasibilities(inst)
+            if not (soft_deadlines and v.kind == "deadline_lt_chain")
+        ]
+        if not flags:
+            continue
+        found = True
+        print(f"{label}: structurally infeasible ({len(flags)} violation(s))")
+        for v in flags:
+            print(f"- [{v.kind}] {v.message}")
+    return found
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="labshift",
@@ -98,6 +129,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Solver to run (default: cpsat).",
     )
     _add_solver_options(solve_p)
+    _add_strict_option(solve_p)
     solve_p.add_argument("--out", help="Output file path for solved Schedule JSON.")
 
     bench_p = sub.add_parser("bench", help="Run a solver on a benchmark file or directory.")
@@ -115,6 +147,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Optional second solver to evaluate for paired feasible makespan comparison.",
     )
     _add_solver_options(bench_p)
+    _add_strict_option(bench_p)
     bench_p.add_argument(
         "--out-dir",
         help="Optional directory to save per-instance Schedule JSON files.",
@@ -225,6 +258,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "solve":
         inst = Instance.load_json(args.instance)
+        if args.strict and _report_structural(
+            [(args.instance, inst)], soft_deadlines=args.soft_deadlines
+        ):
+            return 1
         sched = solve_instance(
             inst,
             solver=args.solver,
@@ -247,6 +284,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if sched.status not in ("INFEASIBLE", "UNKNOWN", "MODEL_INVALID") else 1
 
     if args.command == "bench":
+        if args.strict and _report_structural(
+            [(str(p), Instance.load_json(p)) for p in collect_instance_paths(args.target)],
+            soft_deadlines=args.soft_deadlines,
+        ):
+            return 1
         rows = run_benchmark(
             args.target,
             solver=args.solver,

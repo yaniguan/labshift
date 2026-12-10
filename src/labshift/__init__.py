@@ -23,6 +23,7 @@ from labshift.fast_rollout import (
     repair_live_instrument_delay,
     solve_batched_rollout,
 )
+from labshift.feasibility import STRUCTURAL_KINDS, structural_infeasibilities
 from labshift.gantt import render_gantt
 from labshift.generator import (
     DEFAULT_SUITE_PRESETS,
@@ -85,6 +86,7 @@ __all__ = [
     "PRESETS",
     "SOLVER_CHOICES",
     "STEPBOT_TIP_ACTION_SECONDS",
+    "STRUCTURAL_KINDS",
     "SUPPORTED_STEPBOT_STEP_TYPES",
     "BatchedRolloutResult",
     "BenchRow",
@@ -126,6 +128,7 @@ __all__ = [
     "solve_instance",
     "solve_lns",
     "solve_pyjobshop",
+    "structural_infeasibilities",
 ]
 
 
