@@ -189,6 +189,28 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Optional separate directory to save planted witness Schedule JSON files with --suite-dir.",
     )
 
+    traj_p = sub.add_parser(
+        "trajectory",
+        help="Apply time padding, solve, report robot duty cycle, and export a training trajectory.",
+    )
+    traj_p.add_argument("instance", help="Path to instance JSON file.")
+    traj_p.add_argument(
+        "--solver",
+        choices=SOLVER_CHOICES,
+        default="greedy_repair",
+        help="Solver to run (default: greedy_repair).",
+    )
+    _add_solver_options(traj_p)
+    traj_p.add_argument("--no-pad", action="store_true", help="Skip time padding.")
+    traj_p.add_argument(
+        "--tight-slack",
+        type=_min_int(0),
+        default=0,
+        help="Max minutes between a time-critical op and its neighbours (default: 0).",
+    )
+    traj_p.add_argument("--out", help="Append the protocol-trajectory/v1 record to this JSONL file.")
+    traj_p.add_argument("--padded-instance-out", help="Optional path to save the padded instance JSON.")
+
     chk_p = sub.add_parser("check", help="Validate a schedule JSON against an instance JSON.")
     chk_p.add_argument("instance", help="Path to instance JSON file.")
     chk_p.add_argument("schedule", help="Path to schedule JSON file.")
@@ -309,6 +331,39 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(json.dumps(inst.to_dict(), indent=2))
         return 0
+
+    if args.command == "trajectory":
+        from labshift.padding import TimePaddingPolicy, apply_time_padding
+        from labshift.trajectory import schedule_to_trajectory
+
+        inst = Instance.load_json(args.instance)
+        pad_dict = None
+        if not args.no_pad:
+            inst, report = apply_time_padding(inst, TimePaddingPolicy(tight_slack=args.tight_slack))
+            pad_dict = report.to_dict()
+            if args.padded_instance_out:
+                inst.save_json(args.padded_instance_out)
+        sched = solve_instance(
+            inst,
+            solver=args.solver,
+            time_limit=args.time_limit,
+            num_workers=args.workers,
+            seed=args.seed,
+            tie_break_flow=args.tie_break_flow,
+            hard_deadlines=not args.soft_deadlines,
+        )
+        check = check_schedule(inst, sched)
+        record = schedule_to_trajectory(inst, sched, padding=pad_dict)
+        record["metrics"]["feasible"] = check.feasible
+        if args.out:
+            with open(args.out, "a", encoding="utf-8") as f:
+                f.write(json.dumps(record) + "\n")
+        summary = {k: v for k, v in record["metrics"].items() if k != "per_protocol"}
+        if pad_dict is not None:
+            summary["padding"] = {k: v for k, v in pad_dict.items() if not isinstance(v, list)}
+            summary["padding"]["tight_ops"] = len(pad_dict["tight_ops"])
+        print(json.dumps(summary, indent=2))
+        return 0 if check.feasible else 1
 
     if args.command == "check":
         inst = Instance.load_json(args.instance)
