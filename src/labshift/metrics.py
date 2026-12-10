@@ -33,8 +33,26 @@ def compute_metrics(
     instance: Instance,
     schedule: Schedule,
     check: CheckResult | None = None,
+    *,
+    trust_solver_fields: bool = True,
 ) -> Metrics:
-    """Compute scheduling metrics, valid lower bounds, and optimality gap percentages."""
+    """Compute scheduling metrics, valid lower bounds, and optimality gap percentages.
+
+    `trust_solver_fields=False` must be used when the schedule comes from an untrusted producer
+    (for example a learned policy scored as an RL reward): `best_bound` and `status` are then
+    ignored, so the gap is measured against the stdlib lower bound only and a producer cannot
+    shrink its own gap by declaring a bound. Even when trusted, a declared bound above the
+    makespan of a feasible schedule is impossible and is discarded.
+    """
+    if not trust_solver_fields:
+        schedule = Schedule(
+            instance_name=schedule.instance_name,
+            solver=schedule.solver,
+            ops=schedule.ops,
+            status="OK",
+            solve_time_s=schedule.solve_time_s,
+            best_bound=None,
+        )
     result = check if check is not None else check_schedule(instance, schedule)
     counts = result.counts_by_kind()
     by_key = schedule.by_key()
@@ -91,6 +109,8 @@ def compute_metrics(
 
     mean_flow_time = sum(flow_times) / len(flow_times) if flow_times else 0.0
 
+    if solver_bound is not None and result.feasible and solver_bound > makespan + 1e-9:
+        solver_bound = None  # a valid lower bound cannot exceed a feasible makespan
     best_bound = max(solver_bound, float(lb)) if solver_bound is not None else float(lb)
 
     gap_pct: float | None = None
