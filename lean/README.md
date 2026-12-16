@@ -26,6 +26,10 @@
 6. **Energetic Pool Lower Bound (#36) & Planted Witness Construction (#37)**
    - `mkPlantedWaitLink` & `plantedWaitLink_ok`: proves witness-derived `max_wait = planted_wait + slack` transitions satisfy `waitLinkOK`.
    - `twoStepChain_makespan_lb` & `energeticPoolBound_le_makespan`: proves `rMin + ceil(poolWork / cap) + qMin ≤ makespan` over discrete-time occupancy for every `ScheduleOK` schedule (`src/labshift/bounds.py`).
+7. **FuzzyDBM Slack-Preserving Workcell Schedule IR, `α`-Cuts & Native Protocol DSL (#55)**
+   - `Interval`, `FuzzyVal` (`alphaCut` permille `α ∈ [0, 1000]`, `defuzzCore`, `meet`), `FuzzyLexicon`, `FuzzySchedOp`, `FuzzyPrecedenceEdge`, `FuzzyWorkcellCaps`, `checkFuzzyScheduleAtAlpha`, `preservedFuzzySlackS`, `verifyFuzzyWorkcellSchedule`, and embedded `fuzzy_workcell_protocol` DSL macros (`fqty%`, `fop%`, `fedge%`).
+   - `alphaCut_antitone`, `core_schedule_valid_in_support`, `support_feasible_implies_alpha_feasible`, `fuzzy_quench_deadline_sound`, `preserved_slack_nonneg`, `preserved_slack_pos_of_wide_op`, `coreFeasibleNarrowing_implies_narrowed_verified`, and `undischarged_sensor_blocks_fuzzy_schedule`.
+   - Compile-time `#guard` witnesses covering WLP `protocol_106` Pierce Silver Stain (`57,534 s` preserved slack + contended liquid-handler schedule resolution) and multi-reactor Chemputer `XDL_1_4a_Synthesis` (`src/labshift/fuzzy_lean_ir.py`).
 
 ## Verification
 

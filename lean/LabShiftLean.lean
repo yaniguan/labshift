@@ -1282,4 +1282,850 @@ private def sampleOp2 : ScheduledOp :=
         let lb := 10 + (poolWork 2 ops + 2 - 1) / 2 + 5
         lb == 38 && lb ≤ 45) == true
 
+/-! ## 7. FuzzyDBM: Slack-Preserving Workcell Schedule IR, `α`-Cuts & Native Protocol DSL (#55)
+
+Represents wet-lab and Chemputer XDL operation durations (such as WLP-106
+`"30 min [5 min .. overnight]"`) and causal precedence edge lags (`"Quickly"` / `"Immediately"`)
+as exact scaled integer trapezoidal `FuzzyVal` intervals (`α ∈ [0, 1000]` permille).
+Proves that `1`-cut core schedule targets lie inside the `0`-cut chemical validity support
+envelope while preserving temporal slack for workcell contention resolution.
+-/
+
+/-- Closed integer interval `[lo, hi]` in exact integer seconds (`Int`). -/
+@[ext]
+structure Interval where
+  lo : Int
+  hi : Int
+  deriving DecidableEq, Repr
+
+def Interval.wf (iv : Interval) : Prop := iv.lo ≤ iv.hi
+
+def Interval.mem (x : Int) (iv : Interval) : Prop := iv.lo ≤ x ∧ x ≤ iv.hi
+
+def Interval.subsetB (a b : Interval) : Bool :=
+  decide (b.lo ≤ a.lo ∧ a.hi ≤ b.hi)
+
+def Interval.intersect (a b : Interval) : Option Interval :=
+  if max a.lo b.lo ≤ min a.hi b.hi then
+    some { lo := max a.lo b.lo, hi := min a.hi b.hi }
+  else
+    none
+
+theorem Interval.intersect_none_disjoint {a b : Interval}
+    (hnone : Interval.intersect a b = none) :
+    ∀ x : Int, ¬(a.mem x ∧ b.mem x) := by
+  unfold Interval.intersect at hnone
+  split at hnone
+  · contradiction
+  · intro x ⟨hxa, hxb⟩
+    simp only [Interval.mem] at hxa hxb
+    omega
+
+/-- Trapezoidal fuzzy temporal or physical quantity `⟨suppLo, coreLo, coreHi, suppHi⟩`:
+    - `[coreLo, coreHi]` (`α = 1000` permille) is the canonical `1`-cut core target.
+    - `[suppLo, suppHi]` (`α = 0` permille) is the full `0`-cut chemical validity envelope. -/
+structure FuzzyVal where
+  suppLo : Int
+  coreLo : Int
+  coreHi : Int
+  suppHi : Int
+  label  : String := "crisp"
+  deriving DecidableEq, Repr
+
+def FuzzyVal.wfB (q : FuzzyVal) : Bool :=
+  decide (q.suppLo ≤ q.coreLo ∧ q.coreLo ≤ q.coreHi ∧ q.coreHi ≤ q.suppHi)
+
+def FuzzyVal.crisp (v : Int) (lbl : String := "crisp") : FuzzyVal :=
+  { suppLo := v, coreLo := v, coreHi := v, suppHi := v, label := lbl }
+
+def FuzzyVal.withTol (v tol : Int) (lbl : String := "tol") : FuzzyVal :=
+  let t := if 0 ≤ tol then tol else 0
+  { suppLo := v - t, coreLo := v, coreHi := v, suppHi := v + t, label := lbl }
+
+def FuzzyVal.coreInterval (q : FuzzyVal) : Interval :=
+  { lo := q.coreLo, hi := q.coreHi }
+
+def FuzzyVal.supportInterval (q : FuzzyVal) : Interval :=
+  { lo := q.suppLo, hi := q.suppHi }
+
+/-- Canonical defuzzification target: lower-midpoint of the `1`-cut core `(coreLo + coreHi) / 2`. -/
+def FuzzyVal.defuzzCore (q : FuzzyVal) : Int :=
+  (q.coreLo + q.coreHi) / 2
+
+/-- Outward-rounded conservative integer `α`-cut for `α ∈ [0, 1000]` permille:
+    `lo(α) = suppLo + ((coreLo - suppLo) * min α 1000) / 1000`
+    `hi(α) = suppHi - ((suppHi - coreHi) * min α 1000) / 1000` -/
+def FuzzyVal.alphaCut (q : FuzzyVal) (alphaPermille : Nat) : Interval :=
+  { lo := q.suppLo + ((q.coreLo - q.suppLo) * min (alphaPermille : Int) 1000) / 1000
+    hi := q.suppHi - ((q.suppHi - q.coreHi) * min (alphaPermille : Int) 1000) / 1000 }
+
+theorem FuzzyVal.alphaCut_zero (q : FuzzyVal) :
+    q.alphaCut 0 = q.supportInterval := by
+  have hm0 : min ((0 : Nat) : Int) 1000 = 0 := by decide
+  ext <;> simp only [FuzzyVal.alphaCut, FuzzyVal.supportInterval, hm0,
+                     Int.mul_zero, Int.zero_ediv, Int.add_zero, Int.sub_zero]
+
+theorem FuzzyVal.alphaCut_thousand (q : FuzzyVal) :
+    q.alphaCut 1000 = q.coreInterval := by
+  have h1 : ((q.coreLo - q.suppLo) * 1000) / 1000 = q.coreLo - q.suppLo :=
+    Int.mul_ediv_cancel (q.coreLo - q.suppLo) (by decide)
+  have h2 : ((q.suppHi - q.coreHi) * 1000) / 1000 = q.suppHi - q.coreHi :=
+    Int.mul_ediv_cancel (q.suppHi - q.coreHi) (by decide)
+  have hm : min ((1000 : Nat) : Int) 1000 = 1000 := by decide
+  ext <;> simp only [FuzzyVal.alphaCut, FuzzyVal.coreInterval, hm, h1, h2] <;> omega
+
+/-- Fundamental Antitone Nesting Theorem of `α`-cuts:
+    Higher confidence `a2 ≥ a1` yields a nested sub-interval `[q]_{a2} ⊆ [q]_{a1}`. -/
+theorem alphaCut_antitone (q : FuzzyVal) (hwf : q.wfB = true)
+    {a1 a2 : Nat} (hle : a1 ≤ a2) :
+    ∀ x : Int, (q.alphaCut a2).mem x → (q.alphaCut a1).mem x := by
+  simp only [FuzzyVal.wfB, decide_eq_true_eq] at hwf
+  intro x hx
+  simp only [FuzzyVal.alphaCut, Interval.mem] at *
+  have hmle : min (a1 : Int) 1000 ≤ min (a2 : Int) 1000 := by omega
+  have hd1 : 0 ≤ q.coreLo - q.suppLo := by omega
+  have hd2 : 0 ≤ q.suppHi - q.coreHi := by omega
+  have hmul1 : (q.coreLo - q.suppLo) * min (a1 : Int) 1000 ≤
+               (q.coreLo - q.suppLo) * min (a2 : Int) 1000 :=
+    Int.mul_le_mul_of_nonneg_left hmle hd1
+  have hmul2 : (q.suppHi - q.coreHi) * min (a1 : Int) 1000 ≤
+               (q.suppHi - q.coreHi) * min (a2 : Int) 1000 :=
+    Int.mul_le_mul_of_nonneg_left hmle hd2
+  have hdiv1 : ((q.coreLo - q.suppLo) * min (a1 : Int) 1000) / 1000 ≤
+               ((q.coreLo - q.suppLo) * min (a2 : Int) 1000) / 1000 :=
+    Int.ediv_le_ediv (by decide) hmul1
+  have hdiv2 : ((q.suppHi - q.coreHi) * min (a1 : Int) 1000) / 1000 ≤
+               ((q.suppHi - q.coreHi) * min (a2 : Int) 1000) / 1000 :=
+    Int.ediv_le_ediv (by decide) hmul2
+  omega
+
+theorem FuzzyVal.alphaCut_antitone (q : FuzzyVal) (hwf : q.wfB = true)
+    {a1 a2 : Nat} (hle : a1 ≤ a2) :
+    ∀ x : Int, (q.alphaCut a2).mem x → (q.alphaCut a1).mem x :=
+  LabShiftLean.alphaCut_antitone q hwf hle
+
+theorem alphaCut_hi_antitone (q : FuzzyVal) (hwf : q.wfB = true)
+    {a1 a2 : Nat} (hle : a1 ≤ a2) :
+    (q.alphaCut a2).hi ≤ (q.alphaCut a1).hi := by
+  simp only [FuzzyVal.wfB, decide_eq_true_eq] at hwf
+  simp only [FuzzyVal.alphaCut]
+  have hmle : min (a1 : Int) 1000 ≤ min (a2 : Int) 1000 := by omega
+  have hd2 : 0 ≤ q.suppHi - q.coreHi := by omega
+  have hmul2 : (q.suppHi - q.coreHi) * min (a1 : Int) 1000 ≤
+               (q.suppHi - q.coreHi) * min (a2 : Int) 1000 :=
+    Int.mul_le_mul_of_nonneg_left hmle hd2
+  have hdiv2 : ((q.suppHi - q.coreHi) * min (a1 : Int) 1000) / 1000 ≤
+               ((q.suppHi - q.coreHi) * min (a2 : Int) 1000) / 1000 :=
+    Int.ediv_le_ediv (by decide) hmul2
+  omega
+
+theorem FuzzyVal.defuzzCore_mem_core (q : FuzzyVal) (hwf : q.wfB = true) :
+    q.coreInterval.mem q.defuzzCore := by
+  simp only [FuzzyVal.wfB, decide_eq_true_eq] at hwf
+  simp only [FuzzyVal.coreInterval, FuzzyVal.defuzzCore, Interval.mem]
+  omega
+
+theorem FuzzyVal.defuzzCore_mem_support (q : FuzzyVal) (hwf : q.wfB = true) :
+    q.supportInterval.mem q.defuzzCore := by
+  have hcore := q.defuzzCore_mem_core hwf
+  rw [← q.alphaCut_thousand] at hcore
+  have h0 := alphaCut_antitone q hwf (a1 := 0) (a2 := 1000) (by decide) q.defuzzCore hcore
+  rwa [q.alphaCut_zero] at h0
+
+/-- Contextual fuzzy meet (`q1 ⊓ q2`): refines a lexical modifier (e.g. `~brieflyDry`) with an
+    explicit parenthetical hint (e.g. `(10-15 min)`), returning `none` if disjoint. -/
+def FuzzyVal.meet (q1 q2 : FuzzyVal) : Option FuzzyVal :=
+  match Interval.intersect q1.supportInterval q2.supportInterval with
+  | none => none
+  | some supp =>
+    match Interval.intersect q1.coreInterval q2.coreInterval with
+    | some core =>
+      some { suppLo := supp.lo, coreLo := max supp.lo core.lo,
+             coreHi := min supp.hi core.hi, suppHi := supp.hi,
+             label := q1.label ++ "⊓" ++ q2.label }
+    | none =>
+      some { suppLo := supp.lo, coreLo := supp.lo,
+             coreHi := supp.hi, suppHi := supp.hi,
+             label := q1.label ++ "⊓" ++ q2.label }
+
+theorem FuzzyVal.meet_none_implies_contradiction {q1 q2 : FuzzyVal}
+    (hnone : FuzzyVal.meet q1 q2 = none) :
+    ∀ x : Int, ¬(q1.supportInterval.mem x ∧ q2.supportInterval.mem x) := by
+  unfold FuzzyVal.meet at hnone
+  cases hs : Interval.intersect q1.supportInterval q2.supportInterval with
+  | none => exact Interval.intersect_none_disjoint hs
+  | some supp =>
+    rw [hs] at hnone
+    cases hc : Interval.intersect q1.coreInterval q2.coreInterval <;>
+      simp [hc] at hnone
+
+def clampFuzzyToCore (q : FuzzyVal) : FuzzyVal :=
+  { suppLo := q.coreLo, coreLo := q.coreLo, coreHi := q.coreHi, suppHi := q.coreHi,
+    label := q.label ++ "[narrowed->core]" }
+
+/-! ### Grounded wet-lab (WLP) and chemical synthesis (Chemputer XDL) fuzzy temporal lexicon -/
+namespace FuzzyLexicon
+
+def roomTemp : FuzzyVal :=
+  { suppLo := 180, coreLo := 210, coreHi := 240, suppHi := 270, label := "~RT" }
+
+def coldRoom : FuzzyVal :=
+  { suppLo := 20, coreLo := 35, coreHi := 50, suppHi := 80, label := "~cold_room" }
+
+def onIce : FuzzyVal :=
+  { suppLo := 0, coreLo := 0, coreHi := 20, suppHi := 40, label := "~on_ice" }
+
+def bodyTemp37C : FuzzyVal :=
+  { suppLo := 365, coreLo := 368, coreHi := 372, suppHi := 375, label := "~37C" }
+
+def overnight : FuzzyVal :=
+  { suppLo := 28800, coreLo := 43200, coreHi := 50400, suppHi := 64800, label := "~overnight(8-18h)" }
+
+def brieflyWash : FuzzyVal :=
+  { suppLo := 10, coreLo := 20, coreHi := 45, suppHi := 90, label := "~briefly_wash" }
+
+def brieflyDry : FuzzyVal :=
+  { suppLo := 180, coreLo := 600, coreHi := 900, suppHi := 1200, label := "~briefly_dry" }
+
+def immediatelyLag : FuzzyVal :=
+  { suppLo := 0, coreLo := 0, coreHi := 5, suppHi := 15, label := "~immediately" }
+
+def quicklyLag : FuzzyVal :=
+  { suppLo := 0, coreLo := 5, coreHi := 15, suppHi := 30, label := "~quickly" }
+
+def gentlyMix : FuzzyVal :=
+  { suppLo := 40, coreLo := 80, coreHi := 160, suppHi := 240, label := "~gently" }
+
+def wellMix : FuzzyVal :=
+  { suppLo := 180, coreLo := 300, coreHi := 500, suppHi := 750, label := "~mix_well" }
+
+def vigorouslyVortex : FuzzyVal :=
+  { suppLo := 800, coreLo := 1200, coreHi := 1800, suppHi := 2500, label := "~vigorously" }
+
+def xdlStir24h : FuzzyVal :=
+  { suppLo := 82800, coreLo := 86400, coreHi := 86400, suppHi := 93600, label := "~xdl_stir_24h[23..26h]" }
+
+def xdlStir12h : FuzzyVal :=
+  { suppLo := 41400, coreLo := 43200, coreHi := 43200, suppHi := 46800, label := "~xdl_stir_12h[11.5..13h]" }
+
+def xdlEvap15m : FuzzyVal :=
+  { suppLo := 780, coreLo := 900, coreHi := 900, suppHi := 1200, label := "~xdl_evap_15m[13..20m]" }
+
+end FuzzyLexicon
+
+/-- Scheduled workcell operation carrying a trapezoidal chemical-validity duration envelope `durS`,
+    chosen execution duration `scheduledDurS`, optional instrument runtime jitter `execJitterS`,
+    and optional phenomenological sensor requirement `requiredSensor`. -/
+structure FuzzySchedOp where
+  opId           : Nat
+  name           : String := "op"
+  poolId         : Nat
+  machineIdx     : Nat
+  poolCap        : Nat
+  startS         : Int
+  scheduledDurS  : Int
+  durS           : FuzzyVal
+  execJitterS    : FuzzyVal := FuzzyVal.crisp 0
+  releaseS       : Int := 0
+  deadlineS      : Int
+  requiredSensor : Option String := none
+  deriving DecidableEq, Repr
+
+def FuzzySchedOp.scheduledEndS (o : FuzzySchedOp) : Int :=
+  o.startS + o.scheduledDurS
+
+def FuzzySchedOp.endAtAlpha (alphaPermille : Nat) (o : FuzzySchedOp) : Int :=
+  o.startS + o.scheduledDurS + max 0 (o.execJitterS.alphaCut alphaPermille).hi
+
+/-- Precedence and difference-bound lag edge `predOpId -> succOpId` in `FuzzyDBM`. -/
+structure FuzzyPrecedenceEdge where
+  predOpId      : Nat
+  succOpId      : Nat
+  lagS          : FuzzyVal := FuzzyVal.crisp 0
+  maxQuenchLagS : Option Int := none
+  hazard        : String := "CAUSAL"
+  deriving DecidableEq, Repr
+
+/-- Workcell sensor and human-watchpoint capabilities for modal `observe_until` steps. -/
+structure FuzzyWorkcellCaps where
+  availableSensors : List String := []
+  humanWatchpoint  : Bool := false
+  deriving DecidableEq, Repr
+
+/-- Self-contained fuzzy workcell protocol + schedule witness bundle. -/
+structure FuzzyWorkcellProtocol where
+  name  : String
+  ops   : List FuzzySchedOp
+  edges : List FuzzyPrecedenceEdge
+  deriving DecidableEq, Repr
+
+def hasUniqueFuzzyOpIds : List FuzzySchedOp → Bool
+  | [] => true
+  | o :: rest => rest.all (fun x => decide (o.opId ≠ x.opId)) && hasUniqueFuzzyOpIds rest
+
+def lookupFuzzyOp (ops : List FuzzySchedOp) (oid : Nat) : Option FuzzySchedOp :=
+  ops.find? (fun o => o.opId == oid)
+
+def fuzzyOpBoundsAtAlpha (alphaPermille : Nat) (o : FuzzySchedOp) : Bool :=
+  o.durS.wfB &&
+  o.execJitterS.wfB &&
+  decide (0 < o.scheduledDurS ∧
+          o.durS.suppLo ≤ o.scheduledDurS ∧
+          o.scheduledDurS ≤ o.durS.suppHi ∧
+          o.machineIdx < o.poolCap ∧
+          0 ≤ o.releaseS ∧
+          o.releaseS ≤ o.startS ∧
+          o.endAtAlpha alphaPermille ≤ o.deadlineS)
+
+def fuzzyEdgeOKAtAlpha (alphaPermille : Nat) (ops : List FuzzySchedOp)
+    (e : FuzzyPrecedenceEdge) : Bool :=
+  match lookupFuzzyOp ops e.predOpId, lookupFuzzyOp ops e.succOpId with
+  | some pred, some succ =>
+    e.lagS.wfB &&
+    decide (e.predOpId ≠ e.succOpId ∧
+            pred.endAtAlpha alphaPermille ≤ succ.startS ∧
+            pred.scheduledEndS + e.lagS.suppLo ≤ succ.startS) &&
+    (match e.maxQuenchLagS with
+     | none => true
+     | some maxLag =>
+       decide (succ.startS - pred.scheduledEndS ≤ maxLag ∧
+               (e.lagS.alphaCut alphaPermille).hi ≤ maxLag))
+  | _, _ => false
+
+def fuzzyPairDisjointAtAlpha (alphaPermille : Nat) (a b : FuzzySchedOp) : Bool :=
+  decide (a.opId = b.opId ∨
+          a.poolId ≠ b.poolId ∨
+          a.machineIdx ≠ b.machineIdx ∨
+          a.endAtAlpha alphaPermille ≤ b.startS ∨
+          b.endAtAlpha alphaPermille ≤ a.startS)
+
+def allFuzzyPairsDisjointAtAlpha (alphaPermille : Nat) (ops : List FuzzySchedOp) : Bool :=
+  ops.all (fun a => ops.all (fun b => fuzzyPairDisjointAtAlpha alphaPermille a b))
+
+/-- Executable `FuzzyDBM` schedule verifier at confidence level `alphaPermille ∈ [0, 1000]`. -/
+def checkFuzzyScheduleAtAlpha (alphaPermille : Nat) (ops : List FuzzySchedOp)
+    (edges : List FuzzyPrecedenceEdge) : Option RegimeViolation :=
+  firstViolation
+    [ (hasUniqueFuzzyOpIds ops,
+        { rule := "fuzzy_duplicate_op_id",
+          detail := "every FuzzySchedOp must carry a distinct opId" }),
+      (ops.all (fuzzyOpBoundsAtAlpha alphaPermille),
+        { rule := "fuzzy_op_envelope_or_deadline",
+          detail := "operation violates trapezoid well-formedness, 0-cut chemical validity support, capacity, release, or deadline" }),
+      (edges.all (fuzzyEdgeOKAtAlpha alphaPermille ops),
+        { rule := "fuzzy_dbm_precedence_or_quench",
+          detail := "precedence edge violates causal completion, minimum lag, or quench deadline at alpha-cut" }),
+      (allFuzzyPairsDisjointAtAlpha alphaPermille ops,
+        { rule := "fuzzy_machine_mutual_exclusion",
+          detail := "two operations overlap on the same workcell instrument lane under alpha-cut jitter" }) ]
+
+/-- Per-operation temporal holding slack `suppHi - suppLo` preserved over crisp compilation. -/
+def opFuzzySlackS (o : FuzzySchedOp) : Int :=
+  o.durS.suppHi - o.durS.suppLo
+
+/-- Total preserved temporal flexibility (in seconds) across all operations in a fuzzy schedule. -/
+def preservedFuzzySlackS : List FuzzySchedOp → Int
+  | [] => 0
+  | o :: rest => opFuzzySlackS o + preservedFuzzySlackS rest
+
+def narrowFuzzyOpToCore (o : FuzzySchedOp) : FuzzySchedOp :=
+  { o with
+    scheduledDurS := max o.durS.coreLo (min o.durS.coreHi o.scheduledDurS)
+    durS := clampFuzzyToCore o.durS
+    execJitterS := clampFuzzyToCore o.execJitterS }
+
+def narrowFuzzyEdgeToCore (e : FuzzyPrecedenceEdge) : FuzzyPrecedenceEdge :=
+  { e with lagS := clampFuzzyToCore e.lagS }
+
+def findMissingSensorOnFuzzyOp (caps : FuzzyWorkcellCaps) (o : FuzzySchedOp) : Option String :=
+  match o.requiredSensor with
+  | none => none
+  | some sid =>
+    if !(caps.availableSensors.any (· == sid)) && !caps.humanWatchpoint then
+      some s!"operation '{o.name}' requires live sensor '{sid}' or humanWatchpoint"
+    else
+      none
+
+def findMissingWorkcellSensor (caps : FuzzyWorkcellCaps) (ops : List FuzzySchedOp) : Option String :=
+  ops.findSome? (findMissingSensorOnFuzzyOp caps)
+
+/-- Four-valued Possibilistic (`Π / N`) L5 workcell schedule verification verdict. -/
+inductive FuzzyScheduleVerdict where
+  | necessarilyFeasible (ops : List FuzzySchedOp) (preservedSlackS : Int)
+  | coreFeasibleNeedsNarrowing (tailViolation : RegimeViolation)
+      (narrowedOps : List FuzzySchedOp) (narrowedEdges : List FuzzyPrecedenceEdge)
+  | epistemicSensorRequired (detail : String)
+  | infeasible (violation : RegimeViolation)
+  deriving DecidableEq, Repr
+
+/-- Verify a fuzzy workcell schedule across `0`-cut necessity (`α = 0‰`), `1`-cut possibility
+    narrowing (`α = 1000‰`), and epistemic sensor obligations. -/
+def verifyFuzzyWorkcellSchedule (caps : FuzzyWorkcellCaps)
+    (ops : List FuzzySchedOp) (edges : List FuzzyPrecedenceEdge) : FuzzyScheduleVerdict :=
+  match findMissingWorkcellSensor caps ops with
+  | some msg => .epistemicSensorRequired msg
+  | none =>
+    match checkFuzzyScheduleAtAlpha 0 ops edges with
+    | none => .necessarilyFeasible ops (preservedFuzzySlackS ops)
+    | some suppViol =>
+      let narOps := ops.map narrowFuzzyOpToCore
+      let narEdges := edges.map narrowFuzzyEdgeToCore
+      match checkFuzzyScheduleAtAlpha 0 narOps narEdges with
+      | none => .coreFeasibleNeedsNarrowing suppViol narOps narEdges
+      | some coreViol => .infeasible coreViol
+
+/-! ### Machine-Checked `FuzzyDBM` Soundness Meta-Theorems -/
+
+/-- Predicate asserting every operation's scheduled duration target lies inside its `1`-cut core. -/
+def isCoreTargetedSchedule (ops : List FuzzySchedOp) : Prop :=
+  ∀ o ∈ ops, o.durS.wfB = true ∧ (o.durS.alphaCut 1000).mem o.scheduledDurS
+
+/-- Predicate asserting every operation's scheduled duration lies inside its `0`-cut chemical
+    validity support envelope `[suppLo, suppHi]`. -/
+def isWithinChemicalSupportEnvelope (ops : List FuzzySchedOp) : Prop :=
+  ∀ o ∈ ops, (o.durS.alphaCut 0).mem o.scheduledDurS ∧ o.durS.supportInterval.mem o.scheduledDurS
+
+/-- Core-Target Inclusion Soundness (`core_schedule_valid_in_support`):
+    Every schedule targeting `1`-cut core durations (`α = 1000‰`, including `defuzzCore` makespan
+    targets) provably lies inside the `0`-cut chemical validity support envelope (`α = 0‰`),
+    while leaving the surrounding `[suppLo, suppHi]` slack available for contention resolution. -/
+theorem core_schedule_valid_in_support (ops : List FuzzySchedOp)
+    (hcore : isCoreTargetedSchedule ops) :
+    isWithinChemicalSupportEnvelope ops := by
+  intro o ho
+  rcases hcore o ho with ⟨hwf, hmem1000⟩
+  have hmem0 : (o.durS.alphaCut 0).mem o.scheduledDurS :=
+    alphaCut_antitone o.durS hwf (a1 := 0) (a2 := 1000) (by decide) o.scheduledDurS hmem1000
+  have hsupp : o.durS.supportInterval.mem o.scheduledDurS := by
+    rwa [o.durS.alphaCut_zero] at hmem0
+  exact ⟨hmem0, hsupp⟩
+
+/-- Monotonicity of `checkFuzzyScheduleAtAlpha`: if a fuzzy schedule passes full `0`-cut support
+    verification (`α = 0‰`), it is guaranteed feasible at every higher confidence cut `α`
+    (including the `1`-cut core `α = 1000‰`). -/
+theorem support_feasible_implies_alpha_feasible (alphaPermille : Nat)
+    (ops : List FuzzySchedOp) (edges : List FuzzyPrecedenceEdge)
+    (hok : checkFuzzyScheduleAtAlpha 0 ops edges = none) :
+    checkFuzzyScheduleAtAlpha alphaPermille ops edges = none := by
+  unfold checkFuzzyScheduleAtAlpha at hok ⊢
+  simp only [firstViolation_cons, firstViolation_nil, and_true, List.all_eq_true] at hok ⊢
+  rcases hok with ⟨huniq, hops0, hedges0, hdis0⟩
+  have hend_le : ∀ x ∈ ops, x.endAtAlpha alphaPermille ≤ x.endAtAlpha 0 := by
+    intro x hx
+    have hbx := hops0 x hx
+    unfold fuzzyOpBoundsAtAlpha at hbx
+    simp only [Bool.and_eq_true] at hbx
+    have hjwf : x.execJitterS.wfB = true := hbx.1.2
+    have hhi := alphaCut_hi_antitone x.execJitterS hjwf (a1 := 0) (a2 := alphaPermille) (Nat.zero_le _)
+    unfold FuzzySchedOp.endAtAlpha
+    omega
+  refine ⟨huniq, ?_, ?_, ?_⟩
+  · intro o ho
+    have hb0 := hops0 o ho
+    have hle := hend_le o ho
+    unfold fuzzyOpBoundsAtAlpha at hb0 ⊢
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hb0 ⊢
+    rcases hb0 with ⟨⟨hdwf, hjwf⟩, hpos, hlo, hhi, hcap, hrel0, hrel, hdl⟩
+    exact ⟨⟨hdwf, hjwf⟩, hpos, hlo, hhi, hcap, hrel0, hrel, by omega⟩
+  · intro e he
+    have he0 := hedges0 e he
+    unfold fuzzyEdgeOKAtAlpha at he0 ⊢
+    cases hp : lookupFuzzyOp ops e.predOpId with
+    | none => simp [hp] at he0
+    | some pred =>
+      cases hs : lookupFuzzyOp ops e.succOpId with
+      | none => simp [hp, hs] at he0
+      | some succ =>
+        simp only [hp, hs] at he0 ⊢
+        have hpred_mem : pred ∈ ops := List.mem_of_find?_eq_some hp
+        have hpred_le := hend_le pred hpred_mem
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at he0 ⊢
+        rcases he0 with ⟨⟨hlwf, hne, hpend, hminlag⟩, hquench⟩
+        have hlag_hi := alphaCut_hi_antitone e.lagS hlwf (a1 := 0) (a2 := alphaPermille) (Nat.zero_le _)
+        refine ⟨⟨hlwf, hne, by omega, hminlag⟩, ?_⟩
+        cases hq : e.maxQuenchLagS with
+        | none => simp
+        | some maxLag =>
+          rw [hq] at hquench
+          simp only [decide_eq_true_eq] at hquench ⊢
+          omega
+  · unfold allFuzzyPairsDisjointAtAlpha at hdis0 ⊢
+    rw [List.all_eq_true] at hdis0 ⊢
+    intro a ha
+    rw [List.all_eq_true]
+    intro b hb
+    have ha0 := hdis0 a ha
+    rw [List.all_eq_true] at ha0
+    have hab0 := ha0 b hb
+    have hla := hend_le a ha
+    have hlb := hend_le b hb
+    unfold fuzzyPairDisjointAtAlpha at hab0 ⊢
+    apply decide_eq_true
+    rcases of_decide_eq_true hab0 with hid | hp | hm | h1 | h2
+    · exact Or.inl hid
+    · exact Or.inr (Or.inl hp)
+    · exact Or.inr (Or.inr (Or.inl hm))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (by omega))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (by omega))))
+
+/-- Fuzzy Quench Deadline Soundness (`fuzzy_quench_deadline_sound`):
+    Whenever `checkFuzzyScheduleAtAlpha alphaPermille ops edges = none`, for every precedence edge
+    `e ∈ edges` carrying a hard chemical quench deadline `e.maxQuenchLagS = some maxLag` and ANY
+    concrete handoff lag realization `actualLag ∈ [e.lagS]_α`, `actualLag ≤ maxLag` AND the
+    scheduled handoff gap `succ.startS - pred.scheduledEndS` satisfies `0 ≤ gap ≤ maxLag`
+    (when `0 ≤ e.lagS.suppLo`). -/
+theorem fuzzy_quench_deadline_sound (alphaPermille : Nat)
+    (ops : List FuzzySchedOp) (edges : List FuzzyPrecedenceEdge)
+    (e : FuzzyPrecedenceEdge) (maxLag actualLag : Int)
+    (hok : checkFuzzyScheduleAtAlpha alphaPermille ops edges = none)
+    (he : e ∈ edges)
+    (hq : e.maxQuenchLagS = some maxLag)
+    (hreal : (e.lagS.alphaCut alphaPermille).mem actualLag) :
+    actualLag ≤ maxLag ∧
+    ∃ pred succ,
+      lookupFuzzyOp ops e.predOpId = some pred ∧
+      lookupFuzzyOp ops e.succOpId = some succ ∧
+      pred.endAtAlpha alphaPermille ≤ succ.startS ∧
+      succ.startS - pred.scheduledEndS ≤ maxLag := by
+  unfold checkFuzzyScheduleAtAlpha at hok
+  simp only [firstViolation_cons, firstViolation_nil, and_true, List.all_eq_true] at hok
+  rcases hok with ⟨_, _, hedges, _⟩
+  have heok := hedges e he
+  unfold fuzzyEdgeOKAtAlpha at heok
+  cases hp : lookupFuzzyOp ops e.predOpId with
+  | none => simp [hp] at heok
+  | some pred =>
+    cases hs : lookupFuzzyOp ops e.succOpId with
+    | none => simp [hp, hs] at heok
+    | some succ =>
+      simp only [hp, hs, hq, Bool.and_eq_true, decide_eq_true_eq] at heok
+      rcases heok with ⟨⟨_, _, hpend, _⟩, hgap, hhi⟩
+      simp only [Interval.mem] at hreal
+      refine ⟨by omega, pred, succ, rfl, rfl, hpend, hgap⟩
+
+/-- Non-Negativity of Preserved Fuzzy Slack (`preserved_slack_nonneg`):
+    For every list of well-formed fuzzy workcell operations (`∀ o ∈ ops, o.durS.wfB = true`),
+    total preserved temporal slack `preservedFuzzySlackS ops` is non-negative (`≥ 0`). -/
+theorem preserved_slack_nonneg (ops : List FuzzySchedOp)
+    (hwf : ∀ o ∈ ops, o.durS.wfB = true) :
+    0 ≤ preservedFuzzySlackS ops := by
+  induction ops with
+  | nil => simp [preservedFuzzySlackS]
+  | cons o rest ih =>
+    have ho : o.durS.wfB = true := hwf o (List.Mem.head _)
+    simp only [FuzzyVal.wfB, decide_eq_true_eq] at ho
+    have hrest : 0 ≤ preservedFuzzySlackS rest :=
+      ih (fun x hx => hwf x (List.Mem.tail _ hx))
+    simp only [preservedFuzzySlackS, opFuzzySlackS]
+    omega
+
+/-- Strict Slack Gain Theorem: if at least one well-formed operation in `ops` has a non-degenerate
+    fuzzy duration window (`o.durS.suppLo < o.durS.suppHi`), `preservedFuzzySlackS ops > 0`
+    (strictly exceeding crisp point compilation's zero slack). -/
+theorem preserved_slack_pos_of_wide_op (ops : List FuzzySchedOp) (w : FuzzySchedOp)
+    (hwf : ∀ o ∈ ops, o.durS.wfB = true)
+    (hmem : w ∈ ops)
+    (hwide : w.durS.suppLo < w.durS.suppHi) :
+    0 < preservedFuzzySlackS ops := by
+  induction ops with
+  | nil => cases hmem
+  | cons o rest ih =>
+    simp only [preservedFuzzySlackS, opFuzzySlackS]
+    cases hmem with
+    | head _ =>
+      have hrest := preserved_slack_nonneg rest (fun x hx => hwf x (List.Mem.tail _ hx))
+      omega
+    | tail _ htl =>
+      have ho : o.durS.wfB = true := hwf o (List.Mem.head _)
+      simp only [FuzzyVal.wfB, decide_eq_true_eq] at ho
+      have hpos := ih (fun x hx => hwf x (List.Mem.tail _ hx)) htl
+      omega
+
+/-- Auto-Narrowing Soundness: whenever `verifyFuzzyWorkcellSchedule` returns
+    `.coreFeasibleNeedsNarrowing`, the returned narrowed schedule provably passes full `0`-cut
+    `FuzzyDBM` verification (`checkFuzzyScheduleAtAlpha 0 narOps narEdges = none`). -/
+theorem coreFeasibleNarrowing_implies_narrowed_verified
+    (caps : FuzzyWorkcellCaps) (ops narOps : List FuzzySchedOp)
+    (edges narEdges : List FuzzyPrecedenceEdge) (viol : RegimeViolation)
+    (hver : verifyFuzzyWorkcellSchedule caps ops edges =
+            .coreFeasibleNeedsNarrowing viol narOps narEdges) :
+    checkFuzzyScheduleAtAlpha 0 narOps narEdges = none := by
+  unfold verifyFuzzyWorkcellSchedule at hver
+  cases hsens : findMissingWorkcellSensor caps ops with
+  | some msg => rw [hsens] at hver; contradiction
+  | none =>
+    rw [hsens] at hver
+    cases h0 : checkFuzzyScheduleAtAlpha 0 ops edges with
+    | none => rw [h0] at hver; contradiction
+    | some sv =>
+      rw [h0] at hver
+      dsimp only at hver
+      cases hnar : checkFuzzyScheduleAtAlpha 0 (ops.map narrowFuzzyOpToCore) (edges.map narrowFuzzyEdgeToCore) with
+      | none =>
+        rw [hnar] at hver
+        injection hver with _ h1 h2
+        rw [← h1, ← h2]
+        exact hnar
+      | some cv =>
+        rw [hnar] at hver; contradiction
+
+/-- Epistemic Sensor Firewall Theorem: any workcell schedule containing an undischarged
+    phenomenological sensor requirement never compiles to `.necessarilyFeasible` or
+    `.coreFeasibleNeedsNarrowing`. -/
+theorem undischarged_sensor_blocks_fuzzy_schedule
+    (caps : FuzzyWorkcellCaps) (ops : List FuzzySchedOp) (edges : List FuzzyPrecedenceEdge)
+    (o : FuzzySchedOp) (sid : String)
+    (hmem : o ∈ ops)
+    (hreq : o.requiredSensor = some sid)
+    (hnoSens : caps.availableSensors.any (· == sid) = false)
+    (hnoHum : caps.humanWatchpoint = false) :
+    ∃ msg, verifyFuzzyWorkcellSchedule caps ops edges = .epistemicSensorRequired msg := by
+  unfold verifyFuzzyWorkcellSchedule
+  suffices hfind : ∃ msg, findMissingWorkcellSensor caps ops = some msg by
+    rcases hfind with ⟨msg, hm⟩
+    rw [hm]
+    exact ⟨msg, rfl⟩
+  unfold findMissingWorkcellSensor
+  induction ops with
+  | nil => cases hmem
+  | cons hd tl ih =>
+    simp only [List.findSome?_cons]
+    cases hhd : findMissingSensorOnFuzzyOp caps hd with
+    | some v => exact ⟨v, rfl⟩
+    | none =>
+      cases hmem with
+      | head _ =>
+        simp [findMissingSensorOnFuzzyOp, hreq, hnoSens, hnoHum] at hhd
+      | tail _ htl => exact ih htl
+
+/-! ### Native Lean 4 Embedded Workcell Protocol & Schedule DSL (`fqty%`, `fop%`, `fedge%`) -/
+
+declare_syntax_cat l5_fuzzy_qty
+syntax "crisp(" term ")"                                       : l5_fuzzy_qty
+syntax "tol(" term:max "+-" term:max ")"                       : l5_fuzzy_qty
+syntax "trap(" term "," term "," term "," term ";" str ")"     : l5_fuzzy_qty
+syntax "~" ident                                               : l5_fuzzy_qty
+
+syntax "fqty%" l5_fuzzy_qty : term
+
+macro_rules
+  | `(fqty% crisp($e))      => `(FuzzyVal.crisp $e)
+  | `(fqty% tol($v +- $t))  => `(FuzzyVal.withTol $v $t)
+  | `(fqty% trap($a, $b, $c, $d; $lbl)) =>
+      `({ suppLo := $a, coreLo := $b, coreHi := $c, suppHi := $d, label := $lbl : FuzzyVal })
+  | `(fqty% ~roomTemp)      => `(FuzzyLexicon.roomTemp)
+  | `(fqty% ~coldRoom)      => `(FuzzyLexicon.coldRoom)
+  | `(fqty% ~onIce)         => `(FuzzyLexicon.onIce)
+  | `(fqty% ~body37C)       => `(FuzzyLexicon.bodyTemp37C)
+  | `(fqty% ~overnight)     => `(FuzzyLexicon.overnight)
+  | `(fqty% ~brieflyWash)   => `(FuzzyLexicon.brieflyWash)
+  | `(fqty% ~brieflyDry)    => `(FuzzyLexicon.brieflyDry)
+  | `(fqty% ~immediately)   => `(FuzzyLexicon.immediatelyLag)
+  | `(fqty% ~quickly)       => `(FuzzyLexicon.quicklyLag)
+  | `(fqty% ~gently)        => `(FuzzyLexicon.gentlyMix)
+  | `(fqty% ~mixWell)       => `(FuzzyLexicon.wellMix)
+  | `(fqty% ~vigorously)    => `(FuzzyLexicon.vigorouslyVortex)
+  | `(fqty% ~xdlStir24h)    => `(FuzzyLexicon.xdlStir24h)
+  | `(fqty% ~xdlStir12h)    => `(FuzzyLexicon.xdlStir12h)
+  | `(fqty% ~xdlEvap15m)    => `(FuzzyLexicon.xdlEvap15m)
+
+declare_syntax_cat l5_fuzzy_op
+syntax "sched_op" term:max str "pool" term:max "lane" term:max "cap" term:max
+       "start" term:max "exec" term:max "dur" l5_fuzzy_qty "deadline" term:max : l5_fuzzy_op
+syntax "sensor_op" term:max str "pool" term:max "lane" term:max "cap" term:max
+       "start" term:max "exec" term:max "dur" l5_fuzzy_qty "deadline" term:max "sensor" str : l5_fuzzy_op
+syntax "jitter_op" term:max str "pool" term:max "lane" term:max "cap" term:max
+       "start" term:max "exec" term:max "dur" l5_fuzzy_qty "jitter" l5_fuzzy_qty "deadline" term:max : l5_fuzzy_op
+
+syntax "fop%" l5_fuzzy_op : term
+
+macro_rules
+  | `(fop% sched_op $id $nm pool $p lane $m cap $c start $st exec $ex dur $d:l5_fuzzy_qty deadline $dl) =>
+      `({ opId := $id, name := $nm, poolId := $p, machineIdx := $m, poolCap := $c,
+          startS := $st, scheduledDurS := $ex, durS := (fqty% $d),
+          deadlineS := $dl : FuzzySchedOp })
+  | `(fop% sensor_op $id $nm pool $p lane $m cap $c start $st exec $ex dur $d:l5_fuzzy_qty deadline $dl sensor $sid) =>
+      `({ opId := $id, name := $nm, poolId := $p, machineIdx := $m, poolCap := $c,
+          startS := $st, scheduledDurS := $ex, durS := (fqty% $d),
+          deadlineS := $dl, requiredSensor := some $sid : FuzzySchedOp })
+  | `(fop% jitter_op $id $nm pool $p lane $m cap $c start $st exec $ex dur $d:l5_fuzzy_qty jitter $j:l5_fuzzy_qty deadline $dl) =>
+      `({ opId := $id, name := $nm, poolId := $p, machineIdx := $m, poolCap := $c,
+          startS := $st, scheduledDurS := $ex, durS := (fqty% $d), execJitterS := (fqty% $j),
+          deadlineS := $dl : FuzzySchedOp })
+
+declare_syntax_cat l5_fuzzy_edge
+syntax "fedge" term:max "->" term:max "lag" l5_fuzzy_qty : l5_fuzzy_edge
+syntax "quench_fedge" term:max "->" term:max "lag" l5_fuzzy_qty "deadline" term:max : l5_fuzzy_edge
+
+syntax "fedge%" l5_fuzzy_edge : term
+
+macro_rules
+  | `(fedge% fedge $u -> $v lag $l:l5_fuzzy_qty) =>
+      `({ predOpId := $u, succOpId := $v, lagS := (fqty% $l) : FuzzyPrecedenceEdge })
+  | `(fedge% quench_fedge $u -> $v lag $l:l5_fuzzy_qty deadline $dl) =>
+      `({ predOpId := $u, succOpId := $v, lagS := (fqty% $l),
+          maxQuenchLagS := some $dl, hazard := "QUENCH" : FuzzyPrecedenceEdge })
+
+macro "fuzzy_workcell_protocol " nm:str " ops " "[" os:l5_fuzzy_op,* "]" " edges " "[" es:l5_fuzzy_edge,* "]" : term =>
+  `({ name := $nm, ops := [ $[fop% $os],* ], edges := [ $[fedge% $es],* ] : FuzzyWorkcellProtocol })
+
+/-! ### Compile-Time `#guard` Corpus Witnesses: WLP-106 Silver Stain (`57,534 s` Slack) & Chemputer `XDL_1_4a` -/
+
+/-- Witness 1: Real WLP `protocol_106` (Pierce Silver Stain Kit) on a 3-pool workcell
+    (`pool 0` = liquid handler, `pool 1` = orbital gel shaker, `pool 2` = RGB imaging hood).
+    Preserves `4 + 57,300 + 150 + 80 = 57,534 s` (~16 h) of chemical-validity slack while enforcing
+    `≤ 20 s` developer quench lag, `≤ 15 s` acetic-acid stop lag, and live camera watchpoint. -/
+def wlp106SilverStainSchedule : FuzzyWorkcellProtocol :=
+  fuzzy_workcell_protocol "WLP_106_Pierce_Silver_Stain"
+    ops [
+      sched_op 0 "xfer_sensitizer" pool 0 lane 0 cap 1 start 0 exec 15 dur crisp(15) deadline 65000,
+      sched_op 1 "incubate_sensitizer_1min" pool 1 lane 0 cap 2 start 15 exec 60
+        dur trap(58, 60, 60, 62; "exactly_1min") deadline 65000,
+      sched_op 2 "incubate_stain_30min_to_overnight" pool 1 lane 0 cap 2 start 75 exec 1800
+        dur trap(300, 1800, 1800, 57600; "30min[5m..overnight]") deadline 65000,
+      sched_op 3 "xfer_quench_developer" pool 0 lane 0 cap 1 start 1880 exec 15 dur crisp(15) deadline 65000,
+      sensor_op 4 "observe_protein_bands" pool 2 lane 0 cap 1 start 1895 exec 150
+        dur trap(30, 120, 180, 180; "bands_2_to_3_min") deadline 65000 sensor "gel_tray_camera_rgb",
+      sched_op 5 "xfer_quench_stop_acoh" pool 0 lane 0 cap 1 start 2050 exec 15 dur crisp(15) deadline 65000,
+      sched_op 6 "briefly_wash_gel" pool 1 lane 0 cap 2 start 2065 exec 32 dur ~brieflyWash deadline 65000
+    ]
+    edges [
+      fedge 0 -> 1 lag crisp(0),
+      fedge 1 -> 2 lag crisp(0),
+      quench_fedge 2 -> 3 lag ~immediately deadline 20,
+      fedge 3 -> 4 lag crisp(0),
+      quench_fedge 4 -> 5 lag ~immediately deadline 15,
+      fedge 5 -> 6 lag crisp(0)
+    ]
+
+-- 1a. Blind workcell lacking RGB camera or human watchpoint is blocked by epistemic sensor firewall!
+#guard (match verifyFuzzyWorkcellSchedule {} wlp106SilverStainSchedule.ops wlp106SilverStainSchedule.edges with
+        | .epistemicSensorRequired _ => true
+        | _ => false) == true
+
+-- 1b. Camera-equipped workcell compiles to `.necessarilyFeasible` with exact `57,534 s` preserved slack!
+#guard (match verifyFuzzyWorkcellSchedule { availableSensors := ["gel_tray_camera_rgb"] }
+                wlp106SilverStainSchedule.ops wlp106SilverStainSchedule.edges with
+        | .necessarilyFeasible checkedOps slack => checkedOps.length == 7 && slack == 57534
+        | _ => false) == true
+
+/-- Witness 1c (Contention Resolution): A background liquid-handling batch occupies `pool 0`
+    over `[1860, 4200)`. Crisp compilation (`dur = crisp(1800)`) deadlocks on the `20 s` quench
+    window, whereas `FuzzyDBM` stretches `op 2` to `4130 s ∈ [300, 57600]` so `op 3` starts at
+    `4210 s` (`5 s` lag `≤ 20 s`) with zero violations! -/
+def wlp106ContendedResolvedSchedule : FuzzyWorkcellProtocol :=
+  fuzzy_workcell_protocol "WLP_106_Contended_LiquidHandler_Resolved"
+    ops [
+      sched_op 100 "bg_plate_fill_batch" pool 0 lane 0 cap 1 start 1860 exec 2340 dur crisp(2340) deadline 65000,
+      sched_op 0 "xfer_sensitizer" pool 0 lane 0 cap 1 start 0 exec 15 dur crisp(15) deadline 65000,
+      sched_op 1 "incubate_sensitizer_1min" pool 1 lane 0 cap 2 start 15 exec 60
+        dur trap(58, 60, 60, 62; "exactly_1min") deadline 65000,
+      sched_op 2 "incubate_stain_stretched_for_contention" pool 1 lane 0 cap 2 start 75 exec 4130
+        dur trap(300, 1800, 1800, 57600; "30min[5m..overnight]") deadline 65000,
+      sched_op 3 "xfer_quench_developer" pool 0 lane 0 cap 1 start 4210 exec 15 dur crisp(15) deadline 65000,
+      sensor_op 4 "observe_protein_bands" pool 2 lane 0 cap 1 start 4225 exec 150
+        dur trap(30, 120, 180, 180; "bands_2_to_3_min") deadline 65000 sensor "gel_tray_camera_rgb",
+      sched_op 5 "xfer_quench_stop_acoh" pool 0 lane 0 cap 1 start 4380 exec 15 dur crisp(15) deadline 65000,
+      sched_op 6 "briefly_wash_gel" pool 1 lane 0 cap 2 start 4395 exec 32 dur ~brieflyWash deadline 65000
+    ]
+    edges [
+      fedge 0 -> 1 lag crisp(0),
+      fedge 1 -> 2 lag crisp(0),
+      quench_fedge 2 -> 3 lag ~immediately deadline 20,
+      fedge 3 -> 4 lag crisp(0),
+      quench_fedge 4 -> 5 lag ~immediately deadline 15,
+      fedge 5 -> 6 lag crisp(0)
+    ]
+
+#guard (match verifyFuzzyWorkcellSchedule { availableSensors := ["gel_tray_camera_rgb"] }
+                wlp106ContendedResolvedSchedule.ops wlp106ContendedResolvedSchedule.edges with
+        | .necessarilyFeasible checkedOps slack => checkedOps.length == 8 && slack == 57534
+        | _ => false) == true
+
+/-- Witness 2: Chemputer `XDL_1_4a_Synthesis` multi-reactor fork-join workcell schedule
+    (`pool 0` = reactor1, `pool 1` = reactor2, `pool 2` = reactor3, `pool 3` = separator,
+    `pool 4` = rotavap), executing `queue='A'` reaction holds concurrently with `queue='B'/'C'`
+    vessel cleaning cycles! -/
+def xdl14aSynthesisSchedule : FuzzyWorkcellProtocol :=
+  fuzzy_workcell_protocol "XDL_1_4a_Reductive_Amination_Synthesis"
+    ops [
+      sched_op 0 "freebase_4_nitrobenzylamine" pool 3 lane 0 cap 1 start 0 exec 600
+        dur trap(480, 600, 600, 900; "freebase_add_stir") deadline 180000,
+      sched_op 1 "separate_evaporate_workup_1" pool 4 lane 0 cap 1 start 600 exec 900
+        dur ~xdlEvap15m deadline 180000,
+      sched_op 2 "transfer_rotavap_to_reactor1" pool 0 lane 0 cap 1 start 1500 exec 90
+        dur tol(90 +- 10) deadline 180000,
+      sched_op 3 "red_amination_stir_24h_queueA" pool 0 lane 0 cap 1 start 1590 exec 86400
+        dur ~xdlStir24h deadline 180000,
+      sched_op 4 "clean_rotavap_dcm_queueB" pool 4 lane 0 cap 1 start 1590 exec 240
+        dur trap(180, 240, 240, 360; "clean_rotavap") deadline 180000,
+      sched_op 5 "nabh4_methanol_reduction_reactor2" pool 1 lane 0 cap 1 start 87990 exec 10800
+        dur trap(9600, 10800, 10800, 12600; "methanol_add_stir_3h") deadline 180000,
+      sched_op 6 "separate_evaporate_workup_2" pool 4 lane 0 cap 1 start 98790 exec 900
+        dur ~xdlEvap15m deadline 180000,
+      sched_op 7 "zn_nh4cl_nitro_reduction_12h_queueA" pool 2 lane 0 cap 1 start 99690 exec 43200
+        dur ~xdlStir12h deadline 180000,
+      sched_op 8 "clean_reactor1_dcm_queueC" pool 0 lane 0 cap 1 start 99690 exec 240
+        dur trap(180, 240, 240, 360; "clean_reactor1") deadline 180000,
+      sched_op 9 "final_separate_evaporate_4a" pool 4 lane 0 cap 1 start 142890 exec 900
+        dur ~xdlEvap15m deadline 180000
+    ]
+    edges [
+      fedge 0 -> 1 lag crisp(0),
+      fedge 1 -> 2 lag crisp(0),
+      fedge 2 -> 3 lag crisp(0),
+      fedge 1 -> 4 lag crisp(0),
+      fedge 3 -> 5 lag ~quickly,
+      fedge 4 -> 6 lag crisp(0),
+      fedge 5 -> 6 lag crisp(0),
+      fedge 6 -> 7 lag crisp(0),
+      fedge 5 -> 8 lag crisp(0),
+      fedge 7 -> 9 lag ~quickly
+    ]
+
+#guard (match verifyFuzzyWorkcellSchedule {} xdl14aSynthesisSchedule.ops xdl14aSynthesisSchedule.edges with
+        | .necessarilyFeasible checkedOps slack => checkedOps.length == 10 && slack == 21260
+        | _ => false) == true
+
+/-- Witness 3 (`CORE_FEASIBLE_NEEDS_NARROWING`): Quench step authored with `"Quickly"`
+    (`~quickly = ⟨0, 5, 15, 30⟩ s`) against a `20 s` quench deadline fails at `0`-cut (`30 > 20`)
+    but succeeds at `1`-cut core (`15 ≤ 20`), triggering automatic core narrowing! -/
+def coreNarrowingQuenchSchedule : FuzzyWorkcellProtocol :=
+  fuzzy_workcell_protocol "Quickly_Quench_Core_Narrowing_Demo"
+    ops [
+      sched_op 0 "acid_hydrolysis" pool 1 lane 0 cap 1 start 0 exec 300 dur tol(300 +- 30) deadline 1000,
+      sched_op 1 "add_neutralizing_quench" pool 0 lane 0 cap 1 start 310 exec 15 dur crisp(15) deadline 1000
+    ]
+    edges [
+      quench_fedge 0 -> 1 lag ~quickly deadline 20
+    ]
+
+#guard (match verifyFuzzyWorkcellSchedule {} coreNarrowingQuenchSchedule.ops coreNarrowingQuenchSchedule.edges with
+        | .coreFeasibleNeedsNarrowing viol narOps narEdges =>
+            viol.rule == "fuzzy_dbm_precedence_or_quench" &&
+            (checkFuzzyScheduleAtAlpha 0 narOps narEdges).isNone
+        | _ => false) == true
+
+/-- Witness 4 (`INFEASIBLE`): Scheduled quench start delayed by `45 s > 20 s` deadline fails even
+    after `1`-cut core narrowing (`Π = 0`). -/
+def infeasibleDelayedQuenchSchedule : FuzzyWorkcellProtocol :=
+  fuzzy_workcell_protocol "Delayed_Quench_Infeasible_Demo"
+    ops [
+      sched_op 0 "acid_hydrolysis" pool 1 lane 0 cap 1 start 0 exec 300 dur crisp(300) deadline 1000,
+      sched_op 1 "late_quench" pool 0 lane 0 cap 1 start 345 exec 15 dur crisp(15) deadline 1000
+    ]
+    edges [
+      quench_fedge 0 -> 1 lag ~immediately deadline 20
+    ]
+
+#guard (match verifyFuzzyWorkcellSchedule {} infeasibleDelayedQuenchSchedule.ops infeasibleDelayedQuenchSchedule.edges with
+        | .infeasible viol => viol.rule == "fuzzy_dbm_precedence_or_quench"
+        | _ => false) == true
+
+-- Contextual Fuzzy Meet Witness: WLP-103 `"Dry the pellets briefly (10-15 min)"`
+#guard (FuzzyVal.meet FuzzyLexicon.brieflyDry
+          { suppLo := 600, coreLo := 600, coreHi := 900, suppHi := 900, label := "(10-15min)" }).isSome == true
+#guard (FuzzyVal.meet FuzzyLexicon.brieflyDry
+          { suppLo := 86400, coreLo := 86400, coreHi := 86400, suppHi := 86400, label := "(24h)" }).isNone == true
+
 end LabShiftLean

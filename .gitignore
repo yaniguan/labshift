@@ -13,3 +13,4 @@ venv/
 .DS_Store
 data/
 lean/.lake/
+lean/lake-manifest.json
