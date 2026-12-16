@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError
+from pathlib import Path
 
 import pytest
 
@@ -55,6 +56,18 @@ def test_real_workcell_trajectories_and_strict_loao_split() -> None:
     assert not (g_train & g_calib)
     assert not (g_train & g_test)
     assert not (g_calib & g_test)
+
+    # Also verify clean CI checkout fallback to git-tracked tests/fixtures/workcell_logs
+    fixture_dir = Path(__file__).resolve().parent / "fixtures" / "workcell_logs"
+    fix_tr = load_real_workcell_trajectories(workcell_dir=fixture_dir)
+    assert len(fix_tr) >= 80
+    assert {"chemputer_xdl", "sdl_campaign"} <= {t.source for t in fix_tr}
+    fix_report = evaluate_workcell_jepa_benchmark(
+        fix_tr,
+        spec=WorkcellJEPASpec(d_model=16, epochs=8, cem_candidates=16, cem_iters=2, seed=2026),
+    )
+    assert fix_report["arms"]["workcell_jepa_cem"]["stress_safety_violation_rate"] == 0.0
+    assert fix_report["arms"]["workcell_jepa_cem"]["counterfactual_snr"] > 2.0
 
 
 def test_fit_only_on_train_normalizer_zero_leakage() -> None:

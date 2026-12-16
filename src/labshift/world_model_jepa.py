@@ -905,11 +905,8 @@ def _extract_sdl_campaign_trajectories(sdl_dir: Path, max_runs_per_campaign: int
     if not sdl_dir.exists():
         return transitions
 
-    for c_idx, cname in enumerate(("LOG_Campaign1.txt", "LOG_Campaign2.txt")):
-        cpath = sdl_dir / cname
-        if not cpath.exists():
-            continue
-        plat_id = 2 + c_idx
+    for c_idx, cpath in enumerate(sorted(sdl_dir.glob("LOG_Campaign*.txt"))):
+        plat_id = 2 + min(1, c_idx)
         runs: list[tuple[str, list[tuple[datetime, str]]]] = []
         cur_name: str | None = None
         cur_events: list[tuple[datetime, str]] = []
@@ -939,9 +936,8 @@ def _extract_sdl_campaign_trajectories(sdl_dir: Path, max_runs_per_campaign: int
         if cur_name is not None and len(cur_events) >= 6 and len(runs) < max_runs_per_campaign:
             runs.append((cur_name, cur_events))
 
+        small_excerpt = len(runs) <= 4
         for run_i, (_, events) in enumerate(runs):
-            # Group 2 consecutive grid runs into one strict LOAO block
-            gid = f"sdl_camp{c_idx + 1}_blk{run_i // 2}"
             op_records: list[tuple[int, float, float, float, float]] = []
             active_pumps = 0
             last_ts = events[0][0]
@@ -969,113 +965,128 @@ def _extract_sdl_campaign_trajectories(sdl_dir: Path, max_runs_per_campaign: int
 
             if len(op_records) < 4:
                 continue
-            # Subsample/cap to 10 coarse workcell dispatch steps per run
-            stride = max(1, len(op_records) // 10)
-            coarse = op_records[::stride][:10]
-            if len(coarse) < 3:
-                continue
 
-            n_ops = len(coarse)
-            vol_acc = 20.0
-            elapsed_s = 0.0
-            quench_el = 0.0
-            quench_max = 600.0
-            states: list[tuple[float, ...]] = []
-            acts: list[tuple[int, tuple[float, ...], float, float]] = []
+            if small_excerpt:
+                segments = [
+                    (f"sdl_{cpath.stem}_r{run_i}_s{seg_k // 8}", op_records[seg_k : seg_k + 8])
+                    for seg_k in range(0, len(op_records), 8)
+                    if len(op_records[seg_k : seg_k + 8]) >= 3
+                ]
+            else:
+                stride = max(1, len(op_records) // 10)
+                coarse_seg = op_records[::stride][:10]
+                segments = (
+                    [(f"sdl_camp{c_idx + 1}_blk{run_i // 2}", coarse_seg)]
+                    if len(coarse_seg) >= 3
+                    else []
+                )
 
-            for s_i, (atype, vol, rate, dur_s, q_pumps) in enumerate(coarse):
-                q_occ = min(1.0, q_pumps / 4.0)
-                pending = float(n_ops - s_i) / float(n_ops)
-                q_slack = max(0.0, (quench_max - quench_el) / quench_max)
-                progress = float(s_i) / float(n_ops)
-                flow_ratio = min(2.0, rate / 50.0)
-                tightness = 1.0 - q_slack
-                is_mix = 1.0 if atype == 1 else 0.0
+            for gid, coarse in segments:
+                n_ops = len(coarse)
+                vol_acc = 20.0
+                elapsed_s = 0.0
+                quench_el = 0.0
+                quench_max = 600.0
+                states: list[tuple[float, ...]] = []
+                acts: list[tuple[int, tuple[float, ...], float, float]] = []
 
-                st = (
-                    q_occ,
+                for s_i, (atype, vol, rate, dur_s, q_pumps) in enumerate(coarse):
+                    q_occ = min(1.0, q_pumps / 4.0)
+                    pending = float(n_ops - s_i) / float(n_ops)
+                    q_slack = max(0.0, (quench_max - quench_el) / quench_max)
+                    progress = float(s_i) / float(n_ops)
+                    flow_ratio = min(2.0, rate / 50.0)
+                    tightness = 1.0 - q_slack
+                    is_mix = 1.0 if atype == 1 else 0.0
+
+                    st = (
+                        q_occ,
+                        math.log1p(max(0.0, vol_acc)),
+                        (25.0 + 80.0) / 200.0,
+                        math.log1p(elapsed_s),
+                        is_mix,
+                        pending,
+                        q_slack,
+                        min(1.0, 3.0 / max(3.0, dur_s)),
+                        0.70 + 0.1 * min(1, c_idx),
+                        min(1.0, (q_pumps + 1.0) / 4.0),
+                        progress,
+                        min(1.0, 0.25 * q_pumps + 0.2 * float(atype == 0)),
+                        math.log1p(dur_s),
+                        flow_ratio,
+                        float(s_i + 1) / float(n_ops + 1),
+                        tightness,
+                    )
+                    avec = (
+                        float(atype) / 4.0,
+                        math.log1p(max(0.0, vol * 1000.0)),
+                        (25.0 + 80.0) / 200.0,
+                        math.log1p(max(1.0, dur_s)),
+                        is_mix,
+                        min(1.0, 0.25 + 0.75 * tightness),
+                        q_slack,
+                        float(q_pumps > 1.0),
+                    )
+                    states.append(st)
+                    acts.append((atype, avec, quench_el, quench_max))
+
+                    if atype == 0:
+                        vol_acc = min(220.0, max(5.0, vol_acc + 0.35 * vol))
+                        quench_el = min(quench_max * 0.85, quench_el + 0.4 * dur_s)
+                    elif atype in (3, 4):
+                        quench_el = 0.0
+                    else:
+                        quench_el = min(quench_max * 0.85, quench_el + 0.25 * dur_s)
+                    elapsed_s += dur_s
+
+                term_state = (
+                    0.0,
                     math.log1p(max(0.0, vol_acc)),
                     (25.0 + 80.0) / 200.0,
                     math.log1p(elapsed_s),
-                    is_mix,
-                    pending,
-                    q_slack,
-                    min(1.0, 3.0 / max(3.0, dur_s)),
-                    0.70 + 0.1 * c_idx,
-                    min(1.0, (q_pumps + 1.0) / 4.0),
-                    progress,
-                    min(1.0, 0.25 * q_pumps + 0.2 * float(atype == 0)),
-                    math.log1p(dur_s),
-                    flow_ratio,
-                    float(s_i + 1) / float(n_ops + 1),
-                    tightness,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.05,
+                    0.70 + 0.1 * min(1, c_idx),
+                    0.25,
+                    1.0,
+                    0.05,
+                    math.log1p(10.0),
+                    0.5,
+                    1.0,
+                    0.0,
                 )
-                avec = (
-                    float(atype) / 4.0,
-                    math.log1p(max(0.0, vol * 1000.0)),
-                    (25.0 + 80.0) / 200.0,
-                    math.log1p(max(1.0, dur_s)),
-                    is_mix,
-                    min(1.0, 0.25 + 0.75 * tightness),
-                    q_slack,
-                    float(q_pumps > 1.0),
-                )
-                states.append(st)
-                acts.append((atype, avec, quench_el, quench_max))
+                states.append(term_state)
 
-                if atype == 0:
-                    vol_acc = min(220.0, max(5.0, vol_acc + 0.35 * vol))
-                    quench_el = min(quench_max * 0.85, quench_el + 0.4 * dur_s)
-                elif atype in (3, 4):
-                    quench_el = 0.0
-                else:
-                    quench_el = min(quench_max * 0.85, quench_el + 0.25 * dur_s)
-                elapsed_s += dur_s
-
-            term_state = (
-                0.0,
-                math.log1p(max(0.0, vol_acc)),
-                (25.0 + 80.0) / 200.0,
-                math.log1p(elapsed_s),
-                0.0,
-                0.0,
-                1.0,
-                0.05,
-                0.70 + 0.1 * c_idx,
-                0.25,
-                1.0,
-                0.05,
-                math.log1p(10.0),
-                0.5,
-                1.0,
-                0.0,
-            )
-            states.append(term_state)
-
-            for i, (atype_i, avec_i, q_el, q_max) in enumerate(acts):
-                target_val = (
-                    float(i + 1) / float(n_ops)
-                    + 0.25 * (1.0 - q_el / q_max)
-                    - 0.03 * states[i][0]
-                )
-                transitions.append(
-                    WorkcellTransition(
-                        group_id=gid,
-                        platform_id=plat_id,
-                        source="sdl_campaign",
-                        step_idx=i,
-                        state=states[i],
-                        action_type=atype_i,
-                        action_vec=avec_i,
-                        next_state=states[i + 1],
-                        goal_state=term_state,
-                        target_makespan_progress=target_val,
-                        precedence_ready=True,
-                        quench_elapsed_s=q_el,
-                        quench_max_wait_s=q_max,
+                for i, (atype_i, avec_i, q_el, q_max) in enumerate(acts):
+                    target_val = (
+                        float(i + 1) / float(n_ops)
+                        + 0.25 * (1.0 - q_el / q_max)
+                        - 0.03 * states[i][0]
                     )
-                )
+                    transitions.append(
+                        WorkcellTransition(
+                            group_id=gid,
+                            platform_id=plat_id,
+                            source="sdl_campaign",
+                            step_idx=i,
+                            state=states[i],
+                            action_type=atype_i,
+                            action_vec=avec_i,
+                            next_state=states[i + 1],
+                            goal_state=term_state,
+                            target_makespan_progress=target_val,
+                            precedence_ready=True,
+                            quench_elapsed_s=q_el,
+                            quench_max_wait_s=q_max,
+                        )
+                    )
     return transitions
+
+
+def _fixture_workcell_logs_dir() -> Path:
+    return Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "workcell_logs"
 
 
 def load_real_workcell_trajectories(
@@ -1083,16 +1094,29 @@ def load_real_workcell_trajectories(
     *,
     max_runs_per_campaign: int = 24,
 ) -> list[WorkcellTransition]:
-    """Load real Chemputer XDL and SDL campaign logs into ``WorkcellTransition`` records."""
-    base = Path(workcell_dir) if workcell_dir is not None else _default_workcell_logs_dir()
-    xdl_tr = _extract_xdl_trajectories(base / "zenodo_15080399")
-    sdl_tr = _extract_sdl_campaign_trajectories(
-        base / "zenodo_16901298", max_runs_per_campaign=max_runs_per_campaign
+    """Load real Chemputer XDL and SDL campaign logs into ``WorkcellTransition`` records.
+
+    Uses ``data/workcell_logs`` when available locally and transparently falls back to
+    the git-tracked ``tests/fixtures/workcell_logs`` corpus in clean CI checkouts.
+    """
+    candidates = (
+        [Path(workcell_dir)]
+        if workcell_dir is not None
+        else [_default_workcell_logs_dir(), _fixture_workcell_logs_dir()]
     )
-    combined = xdl_tr + sdl_tr
-    if not combined:
-        raise FileNotFoundError(f"No XDL or SDL campaign trajectories found under {base}.")
-    return combined
+    for base in candidates:
+        xdl_sub = (base / "zenodo_15080399") if (base / "zenodo_15080399").exists() else base
+        sdl_sub = (base / "zenodo_16901298") if (base / "zenodo_16901298").exists() else base
+        xdl_tr = _extract_xdl_trajectories(xdl_sub)
+        sdl_tr = _extract_sdl_campaign_trajectories(
+            sdl_sub, max_runs_per_campaign=max_runs_per_campaign
+        )
+        combined = xdl_tr + sdl_tr
+        if combined:
+            return combined
+    raise FileNotFoundError(
+        f"No XDL or SDL campaign trajectories found under {[str(c) for c in candidates]}."
+    )
 
 
 # ---------------------------------------------------------------------------
