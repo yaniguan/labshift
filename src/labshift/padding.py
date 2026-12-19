@@ -27,19 +27,19 @@ from typing import Any
 from labshift.models import Instance, Job, Operation
 
 TIGHT_WINDOW_PATTERNS: dict[str, str] = {
-    "substrate_stop": r"tmb|substrate|stop|develop",
-    "trypsinization": r"trypsin|tryple|accutase|detach",
-    "heat_shock": r"heat[_ -]?shock",
-    "fixation": r"\bfix|pfa|formalin|paraformaldehyde",
-    "quench": r"quench|neutrali[sz]",
-    "lysis": r"lys(e|is)|bleach|denatur",
-    "enzymatic_digestion": r"digest|dnase|rnase|proteinase|collagenase",
+    "substrate_stop": r"(?<![a-z0-9])(tmb|substrate|stop)(?![a-z0-9])|(?<![a-z0-9])(tmb|substrate)[_ -]+develop",
+    "trypsinization": r"(?<![a-z0-9])(trypsin|trypsinize|trypsinization|tryple|accutase|detach)(?![a-z0-9])",
+    "heat_shock": r"(?<![a-z0-9])heat[_ -]?shock(?![a-z0-9])",
+    "fixation": r"(?<![a-z0-9])(fix|fixation|fixative|pfa|formalin|paraformaldehyde)(?![a-z0-9])",
+    "quench": r"(?<![a-z0-9])(quench|quenching|neutralize|neutralise|neutralization|neutralisation)(?![a-z0-9])",
+    "lysis": r"(?<![a-z0-9])(lyse|lysis|bleach|denature|denaturation)(?![a-z0-9])",
+    "enzymatic_digestion": r"(?<![a-z0-9])(digest|digestion|dnase|rnase|proteinase|collagenase)(?![a-z0-9])",
 }
 FLEXIBLE_PATTERNS: dict[str, str] = {
-    "cold_hold": r"4c|cold|hold|store|fridge",
-    "overnight": r"overnight",
-    "coat_block": r"coat|block",
-    "equilibration": r"equilibrat|thaw|prewarm|pre_warm",
+    "cold_hold": r"(?<![a-z0-9])(4c|cold|hold|store|storage|fridge)(?![a-z0-9])",
+    "overnight": r"(?<![a-z0-9])overnight(?![a-z0-9])",
+    "coat_block": r"(?<![a-z0-9])(coat|coating|block|blocking)(?![a-z0-9])",
+    "equilibration": r"(?<![a-z0-9])(equilibrate|equilibration|thaw|thawing|prewarm|pre_warm)(?![a-z0-9])",
 }
 DEFAULT_RAMP_MINUTES: dict[str, int] = {"centrifuge": 2, "incubator": 1, "thermocycler": 5}
 
@@ -57,11 +57,15 @@ def classify_operation(op: Operation, job: Job | None = None) -> tuple[str | Non
     start or stop the clock (substrate dispense, stop solution) are ``tight_endpoint`` and are
     constrained through the neighbouring hold.
     """
-    text = " ".join(x for x in (op.name, op.setup_tag or "") if x)
+    text = op.name or ""
     tight = tuple(k for k, r in _TIGHT.items() if r.search(text))
     if tight:
         return ("tight_endpoint" if op.instrument in HANDS_ON_INSTRUMENTS else "tight_window"), tight
-    flex = tuple(k for k, r in _FLEX.items() if r.search(text))
+    if re.search(r"(?<![a-z0-9])after[_ -]+block", text, re.I):
+        text_for_flex = re.sub(r"(?<![a-z0-9])after[_ -]+block[a-z]*", "", text, flags=re.I)
+    else:
+        text_for_flex = text
+    flex = tuple(k for k, r in _FLEX.items() if r.search(text_for_flex))
     if flex:
         return "flexible_hold", flex
     return None, ()

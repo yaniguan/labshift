@@ -137,3 +137,25 @@ def test_cli_trajectory(tmp_path, capsys):
     assert summary["feasible"] is True and summary["padding"]["tight_ops"] == 4
     assert json.loads(out.read_text().splitlines()[0])["schema"] == TRAJECTORY_SCHEMA
     assert Instance.load_json(padded_out).jobs[0].ops[4].max_wait == 0
+
+
+def test_classify_operation_rejects_false_positive_substrings_and_setup_tags():
+    """Issue #52: analysis, catalysis, stopwatch, plate_holder, restore, and setup_tag must not trigger tight/flex."""
+    from labshift.models import Operation
+    from labshift.padding import classify_operation
+
+    negatives = [
+        Operation(name="lc_ms_analysis", instrument="lc_ms", duration=10),
+        Operation(name="raman_analysis", instrument="raman_spectrometer", duration=10),
+        Operation(name="data_analysis", instrument="plate_reader", duration=5),
+        Operation(name="color_development", instrument="incubator", duration=15),
+        Operation(name="stopwatch_read", instrument="plate_reader", duration=5),
+        Operation(name="plate_holder_load", instrument="plate_reader", duration=5),
+        Operation(name="restore_temp", instrument="incubator", duration=10),
+        Operation(name="incubate_after_blocking_step", instrument="incubator", duration=30),
+        Operation(name="wash", instrument="washer", duration=5, setup_tag="bacterial_lysis"),
+        Operation(name="read", instrument="plate_reader", duration=5, setup_tag="catalysis_screen"),
+    ]
+    for op in negatives:
+        cls, rules = classify_operation(op)
+        assert cls is None, f"Unexpected classification {cls} ({rules}) for {op.name} / {op.setup_tag}"
