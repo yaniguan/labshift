@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 import argparse
 import json
 import math
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 from labshift.bench import (
@@ -22,7 +21,7 @@ from labshift.checker import check_schedule
 from labshift.feasibility import structural_infeasibilities
 from labshift.gantt import render_gantt
 from labshift.generator import (
-     DEFAULT_SUITE_PRESETS,
+    DEFAULT_SUITE_PRESETS,
     PLANTED_SUITE_PRESETS,
     PRESETS,
     generate_benchmark_suite,
