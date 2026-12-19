@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import argparse
 import json
 import math
@@ -378,10 +380,11 @@ def main(argv: list[str] | None = None) -> int:
         from labshift.padding import TimePaddingPolicy, apply_time_padding
         from labshift.trajectory import schedule_to_trajectory
 
-        inst = Instance.load_json(args.instance)
+        orig_inst = Instance.load_json(args.instance)
+        inst = orig_inst
         pad_dict = None
         if not args.no_pad:
-            inst, report = apply_time_padding(inst, TimePaddingPolicy(tight_slack=args.tight_slack))
+            inst, report = apply_time_padding(orig_inst, TimePaddingPolicy(tight_slack=args.tight_slack))
             pad_dict = report.to_dict()
             if args.padded_instance_out:
                 inst.save_json(args.padded_instance_out)
@@ -394,9 +397,21 @@ def main(argv: list[str] | None = None) -> int:
             tie_break_flow=args.tie_break_flow,
             hard_deadlines=not args.soft_deadlines,
         )
-        check = check_schedule(inst, sched)
+        check_padded = check_schedule(inst, sched)
+        orig_dur = {(j.job_id, i): op.duration for j in orig_inst.jobs for i, op in enumerate(j.ops)}
+        orig_sched = replace(
+            sched,
+            ops=tuple(
+                replace(op, end=op.start + orig_dur[(op.job_id, op.op_index)])
+                for op in sched.ops
+            ),
+        )
+        check_orig = check_schedule(orig_inst, orig_sched)
+        both_feasible = check_padded.feasible and check_orig.feasible
         record = schedule_to_trajectory(inst, sched, padding=pad_dict)
-        record["metrics"]["feasible"] = check.feasible
+        record["metrics"]["feasible_padded"] = check_padded.feasible
+        record["metrics"]["feasible_original"] = check_orig.feasible
+        record["metrics"]["feasible"] = both_feasible
         if args.out:
             with open(args.out, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record) + "\n")
@@ -405,7 +420,7 @@ def main(argv: list[str] | None = None) -> int:
             summary["padding"] = {k: v for k, v in pad_dict.items() if not isinstance(v, list)}
             summary["padding"]["tight_ops"] = len(pad_dict["tight_ops"])
         print(json.dumps(summary, indent=2))
-        return 0 if check.feasible else 1
+        return 0 if both_feasible else 1
 
     if args.command == "check":
         inst = Instance.load_json(args.instance)
