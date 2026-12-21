@@ -269,6 +269,15 @@ class FuzzyLexicon:
     XDL_STIR_24H = FuzzyVal(82800, 86400, 86400, 93600, "~xdl_stir_24h[23..26h]")
     XDL_STIR_12H = FuzzyVal(41400, 43200, 43200, 46800, "~xdl_stir_12h[11.5..13h]")
     XDL_EVAP_15M = FuzzyVal(780, 900, 900, 1200, "~xdl_evap_15m[13..20m]")
+    # Extended entries aligned with auto-lab catalog/fuzzy_lexicon_v1.json
+    BRIEFLY_SPIN = FuzzyVal(2, 5, 10, 15, "~brieflySpin")
+    BRIEFLY_VORTEX = FuzzyVal(2, 5, 10, 20, "~brieflyVortex")
+    DRY_ICE = FuzzyVal(-800, -790, -780, -760, "~dryIce")
+    FREEZER_20 = FuzzyVal(-250, -220, -180, -150, "~freezer20")
+    ULTRA_LOW_80 = FuzzyVal(-860, -820, -780, -700, "~ultraLow80")
+    WARM = FuzzyVal(300, 350, 420, 500, "~warm")
+    # Canonical upper support for overnight invariance windows (auto-lab fuzzy-lexicon/v1)
+    OVERNIGHT_CANONICAL_SUPP_HI_S = OVERNIGHT.supp_hi  # 64800 s (18 h)
 
 
 _LEXICON_DSL_BY_VALUE: dict[tuple[int, int, int, int, str], str] = {
