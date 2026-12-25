@@ -9,6 +9,18 @@ comparisons are paired.
 Splits: the 30 v1 instances (``benchmarks/*.json``), the 20 planted instances
 (``benchmarks/planted/*.json``) and the R10 ``overnight_120`` stress instance.
 
+A ``hindsight`` reference (``labshift.execution.solve_hindsight``) is reported next to the
+policies at ``--hindsight-sigmas``: for every (instance, seed) the realized-duration
+instance is solved with CP-SAT and soft deadlines, knowing every duration from t=0. Runs
+where some policy already executed with zero window violations are counted as
+window-feasible by that witness and are not re-solved; the remaining runs are solved with
+``--hindsight-time-limit``. The oracle makespan of a witnessed run is the best realized
+makespan among the window-clean policies, an upper bound on the true oracle makespan.
+
+``cpsat_resolve`` (0.5 s per replan) is run on ``--resolve-instances`` v1 instances of
+``--resolve-preset`` and on every planted instance (``--resolve-planted-seeds``), both at
+sigma 0.2 and paired with ``status_repair`` on the same draws.
+
 Writes ``results/duration_noise.json``.
 """
 
@@ -33,9 +45,11 @@ from labshift.bench import collect_instance_paths  # noqa: E402
 from labshift.checker import check_schedule  # noqa: E402
 from labshift.execution import (  # noqa: E402
     ExecutionResult,
+    HindsightResult,
     execute_plan,
     lognormal_duration_sampler,
     sample_realized_durations,
+    solve_hindsight,
 )
 from labshift.generator import PresetConfig, _sample_from_config  # noqa: E402
 from labshift.greedy import solve_greedy_repair  # noqa: E402
@@ -133,6 +147,102 @@ def _aggregate(results: list[ExecutionResult]) -> dict[str, Any]:
     }
 
 
+def hindsight_run(
+    inst: Instance,
+    real: dict[tuple[str, int], int],
+    policy_runs: list[ExecutionResult],
+    *,
+    time_limit: float,
+    workers: int,
+) -> dict[str, Any]:
+    """Hindsight row for one draw: witness from a window-clean policy run, else a CP-SAT solve."""
+    clean = [r for r in policy_runs if all(v.kind == "deadline" for v in r.check.violations)]
+    if clean:
+        best = min(clean, key=lambda r: (r.realized_makespan, r.deadline_violations))
+        return {
+            "source": "witness",
+            "status": "WITNESS",
+            "window_feasible": True,
+            "makespan": best.realized_makespan,
+            "deadline_violations": best.deadline_violations,
+            "solve_time_s": 0.0,
+        }
+    sol: HindsightResult = solve_hindsight(
+        inst, real, time_limit=time_limit, num_workers=workers, seed=0
+    )
+    return {
+        "source": "solve",
+        "status": sol.status,
+        "window_feasible": sol.window_feasible,
+        "makespan": sol.makespan if sol.window_feasible else None,
+        "deadline_violations": sol.deadline_violations if sol.window_feasible else None,
+        "solve_time_s": round(sol.solve_time_s, 3),
+    }
+
+
+def aggregate_hindsight(rows: list[dict[str, Any]], plan_makespans: list[int]) -> dict[str, Any]:
+    """Aggregate per-draw hindsight rows (``plan_makespans`` is paired with ``rows``)."""
+    n = len(rows)
+    feas = [(r, pm) for r, pm in zip(rows, plan_makespans) if r["window_feasible"]]
+    solved = [r for r in rows if r["source"] == "solve"]
+    status_counts: dict[str, int] = {}
+    for r in solved:
+        status_counts[r["status"]] = status_counts.get(r["status"], 0) + 1
+    solve_times = [r["solve_time_s"] for r in solved]
+    return {
+        "runs": n,
+        "zero_window_violation_rate": round(len(feas) / max(1, n), 4),
+        "witnessed_runs": n - len(solved),
+        "solved_runs": len(solved),
+        "solved_window_feasible": sum(1 for r in solved if r["window_feasible"]),
+        "solved_status_counts": dict(sorted(status_counts.items())),
+        "proven_infeasible_runs": status_counts.get("INFEASIBLE", 0),
+        "mean_makespan_ratio_window_feasible": round(
+            statistics.mean(r["makespan"] / max(1, pm) for r, pm in feas), 4
+        ) if feas else None,
+        "mean_deadline_violations_window_feasible": round(
+            statistics.mean(r["deadline_violations"] for r, _ in feas), 4
+        ) if feas else None,
+        "solve_time_mean_s": round(statistics.mean(solve_times), 3) if solve_times else 0.0,
+        "solve_time_max_s": round(max(solve_times), 3) if solve_times else 0.0,
+    }
+
+
+def _resolve_block(
+    insts: list[Instance],
+    plans: dict[str, Schedule],
+    seeds: int,
+    time_limit: float,
+    workers: int,
+) -> dict[str, Any]:
+    sampler = lognormal_duration_sampler(0.2)
+    res_d: list[ExecutionResult] = []
+    res_c: list[ExecutionResult] = []
+    for inst in insts:
+        for seed in range(seeds):
+            real = sample_realized_durations(inst, sampler, seed)
+            res_d.append(
+                execute_plan(
+                    inst, plans[inst.name], "cpsat_resolve", seed=seed,
+                    realized_durations=real,
+                    cpsat_time_limit=time_limit,
+                    cpsat_workers=workers,
+                )
+            )
+            res_c.append(
+                execute_plan(
+                    inst, plans[inst.name], "status_repair", seed=seed,
+                    realized_durations=real,
+                )
+            )
+    return {
+        "instances": [i.name for i in insts],
+        "seeds": seeds,
+        "cpsat_resolve": _aggregate(res_d),
+        "status_repair_same_runs": _aggregate(res_c),
+    }
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     splits: dict[str, list[Instance]] = {
         "v1_suite_30": [Instance.load_json(p) for p in collect_instance_paths(REPO_ROOT / "benchmarks")],
@@ -165,6 +275,22 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 "seeds": args.resolve_seeds,
                 "cpsat_time_limit_s": args.resolve_time_limit,
                 "cpsat_workers": args.workers,
+            },
+            "resolve_planted": {
+                "policy": "cpsat_resolve",
+                "split": "planted_20",
+                "sigma": 0.2,
+                "seeds": args.resolve_planted_seeds,
+                "cpsat_time_limit_s": args.resolve_time_limit,
+                "cpsat_workers": args.workers,
+            },
+            "hindsight": {
+                "sigmas": args.hindsight_sigmas,
+                "solver": "solve_cpsat on the realized instance, hard_deadlines=False",
+                "time_limit_s": args.hindsight_time_limit,
+                "workers": args.workers,
+                "witness": "draws where a policy run has no non-deadline violation are not "
+                "re-solved; the best such run's makespan is used (upper bound)",
             },
             "python": platform.python_version(),
             "machine": platform.machine(),
@@ -211,17 +337,36 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             sampler = lognormal_duration_sampler(sigma)
             per_pol: dict[str, list[ExecutionResult]] = {p: [] for p in FAST_POLICIES}
             t_sig = time.perf_counter()
+            do_hindsight = sigma in args.hindsight_sigmas
+            h_rows: list[dict[str, Any]] = []
+            h_plan_ms: list[int] = []
             for inst in insts:
+                plan_ms = max((s.end for s in plans[inst.name].ops), default=0)
                 for seed in range(args.seeds):
                     real = sample_realized_durations(inst, sampler, seed)
-                    for pol in FAST_POLICIES:
-                        per_pol[pol].append(
-                            execute_plan(
-                                inst, plans[inst.name], pol, seed=seed, realized_durations=real
+                    runs = [
+                        execute_plan(
+                            inst, plans[inst.name], pol, seed=seed, realized_durations=real
+                        )
+                        for pol in FAST_POLICIES
+                    ]
+                    for pol, res in zip(FAST_POLICIES, runs):
+                        per_pol[pol].append(res)
+                    if do_hindsight:
+                        h_rows.append(
+                            hindsight_run(
+                                inst, real, runs,
+                                time_limit=args.hindsight_time_limit, workers=args.workers,
                             )
                         )
+                        h_plan_ms.append(plan_ms)
             sig_out = {pol: _aggregate(res) for pol, res in per_pol.items()}
             split_out["by_sigma"][str(sigma)] = sig_out
+            if do_hindsight:
+                split_out.setdefault("hindsight", {})[str(sigma)] = aggregate_hindsight(
+                    h_rows, h_plan_ms
+                )
+                print(f"  hindsight sigma={sigma}: {split_out['hindsight'][str(sigma)]}", flush=True)
             print(
                 f"  sigma={sigma}: "
                 + ", ".join(
@@ -235,32 +380,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
         if split == "v1_suite_30" and args.resolve_seeds > 0 and args.planner == "cpsat":
             sub = [i for i in insts if i.preset == args.resolve_preset][: args.resolve_instances]
-            sampler = lognormal_duration_sampler(0.2)
-            res_d: list[ExecutionResult] = []
-            res_c: list[ExecutionResult] = []
-            for inst in sub:
-                for seed in range(args.resolve_seeds):
-                    real = sample_realized_durations(inst, sampler, seed)
-                    res_d.append(
-                        execute_plan(
-                            inst, plans[inst.name], "cpsat_resolve", seed=seed,
-                            realized_durations=real,
-                            cpsat_time_limit=args.resolve_time_limit,
-                            cpsat_workers=args.workers,
-                        )
-                    )
-                    res_c.append(
-                        execute_plan(
-                            inst, plans[inst.name], "status_repair", seed=seed,
-                            realized_durations=real,
-                        )
-                    )
-            split_out["resolve_subset_sigma_0.2"] = {
-                "instances": [i.name for i in sub],
-                "cpsat_resolve": _aggregate(res_d),
-                "status_repair_same_runs": _aggregate(res_c),
-            }
+            split_out["resolve_subset_sigma_0.2"] = _resolve_block(
+                sub, plans, args.resolve_seeds, args.resolve_time_limit, args.workers
+            )
             print(f"  cpsat_resolve subset: {split_out['resolve_subset_sigma_0.2']['cpsat_resolve']}")
+        if split == "planted_20" and args.resolve_planted_seeds > 0 and args.planner == "cpsat":
+            split_out["resolve_sigma_0.2"] = _resolve_block(
+                insts, plans, args.resolve_planted_seeds, args.resolve_time_limit, args.workers
+            )
+            print(f"  cpsat_resolve planted: {split_out['resolve_sigma_0.2']['cpsat_resolve']}")
 
         report["splits"][split] = split_out
 
@@ -281,6 +409,47 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             >= c["zero_window_violation_rate"],
             "a_breaks_at_least_one_window": a["zero_window_violation_rate"] < 1.0,
         }
+        oracle = report["splits"][split].get("hindsight", {}).get("0.2")
+        if oracle:
+            o_rate = oracle["zero_window_violation_rate"]
+            evals[split]["hindsight_zero_window_rate"] = o_rate
+            evals[split]["c_zero_window_rate_over_hindsight"] = (
+                round(c["zero_window_violation_rate"] / o_rate, 4) if o_rate > 0 else None
+            )
+    planted = report["splits"].get("planted_20", {})
+    p_sig = planted.get("by_sigma", {}).get("0.2")
+    p_res = planted.get("resolve_sigma_0.2")
+    if p_sig:
+        base = p_sig["status_repair"]
+        cands = {pol: row for pol, row in p_sig.items()}
+        if p_res:
+            cands["cpsat_resolve"] = p_res["cpsat_resolve"]
+        fast = {
+            pol: row for pol, row in cands.items()
+            if row["latency_p99_ms"] < 20.0
+            and row["mean_makespan_ratio"] <= base["mean_makespan_ratio"]
+        }
+        best = max(fast, key=lambda k: fast[k]["zero_window_violation_rate"], default=None)
+        planted_eval: dict[str, Any] = {
+            "status_repair_zero_window_rate": base["zero_window_violation_rate"],
+            "best_fast_policy": best,
+            "best_fast_policy_zero_window_rate": (
+                fast[best]["zero_window_violation_rate"] if best else None
+            ),
+            "success_fast_policy_ge_0_5_within_status_repair_ratio": bool(
+                best and fast[best]["zero_window_violation_rate"] >= 0.5
+            ),
+        }
+        if p_res:
+            r_rate = p_res["cpsat_resolve"]["zero_window_violation_rate"]
+            b_rate = p_res["status_repair_same_runs"]["zero_window_violation_rate"]
+            planted_eval.update({
+                "cpsat_resolve_zero_window_rate": r_rate,
+                "status_repair_same_runs_zero_window_rate": b_rate,
+                "kill_cpsat_resolve_lt_0_35": r_rate < 0.35,
+                "kill_cpsat_resolve_gain_lt_0_2": r_rate - b_rate < 0.2,
+            })
+        evals["planted_20_policy_vs_oracle"] = planted_eval
     report["criteria_sigma_0.2"] = evals
     return report
 
@@ -298,6 +467,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--resolve-preset", default="medium")
     parser.add_argument("--resolve-seeds", type=int, default=5)
     parser.add_argument("--resolve-time-limit", type=float, default=0.5)
+    parser.add_argument("--resolve-planted-seeds", type=int, default=10)
+    parser.add_argument("--hindsight-sigmas", type=float, nargs="*", default=[0.2])
+    parser.add_argument("--hindsight-time-limit", type=float, default=5.0)
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "results" / "duration_noise.json")
     args = parser.parse_args(argv)
 

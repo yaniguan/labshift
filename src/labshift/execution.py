@@ -24,6 +24,10 @@ Policies (``EXECUTION_POLICIES``):
   (``labshift.residual.residual_instance``) with CP-SAT at each predicted break. This is a
   slow quality reference.
 
+``solve_hindsight`` is a clairvoyant reference rather than a policy: it solves the
+realized-duration instance from t=0 with CP-SAT and soft deadlines, which bounds what any
+online policy could achieve on the same draw.
+
 Every realized schedule is audited with ``check_schedule`` against the realized-duration
 instance. Instances with a ``robot_arm`` pool are not supported yet.
 """
@@ -150,6 +154,62 @@ class ExecutionResult:
     def makespan_ratio(self) -> float:
         """Realized makespan divided by planned makespan."""
         return self.realized_makespan / max(1, self.plan_makespan)
+
+
+@dataclass(frozen=True)
+class HindsightResult:
+    """Outcome of a clairvoyant re-solve of one realized-duration draw."""
+
+    status: str
+    schedule: Schedule
+    check: CheckResult | None
+    makespan: int | None
+    window_feasible: bool
+    deadline_violations: int
+    solve_time_s: float
+
+
+def solve_hindsight(
+    instance: Instance,
+    realized_durations: dict[OpKey, int],
+    *,
+    time_limit: float = 5.0,
+    num_workers: int = 4,
+    seed: int = 0,
+    hard_deadlines: bool = False,
+) -> HindsightResult:
+    """Solve the realized-duration instance knowing every duration from t=0.
+
+    ``window_feasible`` is True when CP-SAT returns a schedule with no violation other than
+    (soft) deadline lateness, i.e. every ``max_wait`` / ``min_wait`` / capacity / precedence
+    constraint holds. ``INFEASIBLE`` or ``UNKNOWN`` (no solution within ``time_limit``)
+    give ``window_feasible=False``; only ``INFEASIBLE`` proves no such schedule exists.
+    """
+    from labshift.cpsat import solve_cpsat
+
+    realized = instance_with_durations(instance, realized_durations)
+    t0 = time.perf_counter()
+    sol = solve_cpsat(
+        realized,
+        time_limit=time_limit,
+        num_workers=num_workers,
+        seed=seed,
+        hard_deadlines=hard_deadlines,
+    )
+    elapsed = time.perf_counter() - t0
+    if not sol.ops:
+        return HindsightResult(sol.status, sol, None, None, False, 0, elapsed)
+    chk = check_schedule(realized, sol)
+    counts = chk.counts_by_kind()
+    return HindsightResult(
+        status=sol.status,
+        schedule=sol,
+        check=chk,
+        makespan=max(s.end for s in sol.ops),
+        window_feasible=all(kind == "deadline" for kind in counts),
+        deadline_violations=counts.get("deadline", 0),
+        solve_time_s=elapsed,
+    )
 
 
 class _Sim:
