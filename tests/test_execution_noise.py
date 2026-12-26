@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import random
 from pathlib import Path
@@ -15,6 +16,7 @@ from labshift.execution import (
     instance_with_durations,
     lognormal_duration_sampler,
     sample_realized_durations,
+    solve_hindsight,
 )
 from labshift.greedy import solve_greedy_repair
 from labshift.models import Instance, Job, Operation, Schedule, ScheduledOp
@@ -207,3 +209,100 @@ def test_committed_duration_noise_results_schema() -> None:
             row = by_sigma["0.2"][pol]
             assert 0.0 <= row["zero_window_violation_rate"] <= 1.0
             assert row["runs"] > 0
+        oracle = data["splits"][split]["hindsight"]["0.2"]
+        assert oracle["runs"] == by_sigma["0.2"]["status_repair"]["runs"]
+        assert oracle["witnessed_runs"] + oracle["solved_runs"] == oracle["runs"]
+        # The clairvoyant oracle is a ceiling for every online policy on the same draws.
+        for pol in ("rigid", "status", "status_gated", "status_repair"):
+            assert (
+                oracle["zero_window_violation_rate"]
+                >= by_sigma["0.2"][pol]["zero_window_violation_rate"]
+            )
+    planted_res = data["splits"]["planted_20"]["resolve_sigma_0.2"]
+    assert len(planted_res["instances"]) == data["splits"]["planted_20"]["instances"]
+    assert planted_res["cpsat_resolve"]["runs"] == planted_res["status_repair_same_runs"]["runs"]
+    crit = data["criteria_sigma_0.2"]
+    for split in ("v1_suite_30", "planted_20"):
+        assert "hindsight_zero_window_rate" in crit[split]
+    assert "kill_cpsat_resolve_lt_0_35" in crit["planted_20_policy_vs_oracle"]
+
+
+def _load_bench_module():  # type: ignore[no-untyped-def]
+    spec = importlib.util.spec_from_file_location(
+        "bench_duration_noise", REPO_ROOT / "scripts" / "bench_duration_noise.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_solve_hindsight_keeps_window_that_online_policies_break() -> None:
+    pytest.importorskip("ortools")
+    inst, plan = _contention_case()
+    real = {("B", 0): 13, ("B", 1): 10, ("A", 0): 6, ("A", 1): 3}
+    status = execute_plan(inst, plan, "status", realized_durations=real)
+    assert status.max_wait_violations == 1
+    oracle = solve_hindsight(inst, real, time_limit=2.0, num_workers=1)
+    assert oracle.status == "OPTIMAL"
+    assert oracle.window_feasible
+    assert oracle.check is not None and oracle.check.feasible
+    assert check_schedule(status.realized_instance, oracle.schedule).feasible
+    assert oracle.makespan == max(s.end for s in oracle.schedule.ops)
+
+
+def test_solve_hindsight_soft_deadlines_slip_instead_of_infeasible() -> None:
+    pytest.importorskip("ortools")
+    inst = Instance(
+        name="late",
+        capacities={"liquid_handler": 1, "plate_reader": 1},
+        jobs=(
+            Job(
+                "A",
+                (
+                    Operation("prep", "liquid_handler", 4),
+                    Operation("read", "plate_reader", 2, max_wait=0),
+                ),
+                deadline=6,
+            ),
+        ),
+    )
+    real = {("A", 0): 7, ("A", 1): 2}
+    hard = solve_hindsight(inst, real, time_limit=2.0, num_workers=1, hard_deadlines=True)
+    assert hard.status == "INFEASIBLE"
+    assert not hard.window_feasible and hard.makespan is None
+    soft = solve_hindsight(inst, real, time_limit=2.0, num_workers=1)
+    assert soft.window_feasible
+    assert soft.deadline_violations == 1
+    assert soft.makespan == 9
+
+
+def test_bench_hindsight_uses_witness_then_solves_and_aggregates() -> None:
+    pytest.importorskip("ortools")
+    bench = _load_bench_module()
+    inst, plan = _contention_case()
+    real = {("B", 0): 13, ("B", 1): 10, ("A", 0): 6, ("A", 1): 3}
+    runs = [execute_plan(inst, plan, p, realized_durations=real) for p in bench.FAST_POLICIES]
+    witnessed = bench.hindsight_run(inst, real, runs, time_limit=2.0, workers=1)
+    assert witnessed["source"] == "witness" and witnessed["window_feasible"]
+    clean = [r for r in runs if r.max_wait_violations == 0]
+    assert witnessed["makespan"] == min(r.realized_makespan for r in clean)
+
+    broken = [r for r in runs if r.max_wait_violations > 0]
+    solved = bench.hindsight_run(inst, real, broken, time_limit=2.0, workers=1)
+    assert solved["source"] == "solve" and solved["status"] == "OPTIMAL"
+    assert solved["window_feasible"]
+
+    infeasible = {
+        "source": "solve", "status": "INFEASIBLE", "window_feasible": False,
+        "makespan": None, "deadline_violations": None, "solve_time_s": 0.1,
+    }
+    agg = bench.aggregate_hindsight([witnessed, solved, infeasible], [23, 23, 23])
+    assert agg["runs"] == 3
+    assert agg["zero_window_violation_rate"] == round(2 / 3, 4)
+    assert agg["witnessed_runs"] == 1 and agg["solved_runs"] == 2
+    assert agg["solved_status_counts"] == {"INFEASIBLE": 1, "OPTIMAL": 1}
+    assert agg["proven_infeasible_runs"] == 1
+    assert agg["mean_makespan_ratio_window_feasible"] == round(
+        (witnessed["makespan"] + solved["makespan"]) / 2 / 23, 4
+    )

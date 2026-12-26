@@ -37,3 +37,15 @@
 cd lean
 lake build
 ```
+
+CI (`.github/workflows/ci.yml`, job `lean`) installs elan with the toolchain pinned in
+`lean-toolchain`, caches `~/.elan`, and runs the same check from the repository root:
+
+```bash
+python scripts/check_lean_build.py --lean-dir lean
+```
+
+The check fails when `lake build` fails (a proof no longer type-checks), when the build log
+contains a `declaration uses sorry` warning, or when `#print axioms` for a key theorem
+(`sweepLinePoolOK_iff_activeCount_le`, `energeticPoolBound_le_makespan`,
+`assignPoolLanes_sound`, ...) lists `sorryAx` or the theorem no longer exists.

@@ -224,6 +224,18 @@ Constructed via `labshift generate --suite-dir benchmarks/planted --planted --wi
 | **Multi-Unit Decontamination Matrix (`cap > 1` + `setup_times`)** | **Feasible (`16` m `OPTIMAL`)** | Infeasible (`setup_time` violation) | `PyJobShop.add_setup_time` only supports `Machine` (`cap=1`), whereas `labshift` models per-unit `add_circuit` changeovers on `cap > 1` pools |
 | **Mid-Campaign `RUN_ORTHOGONAL_ASSAY` (`fixed_ops` Rolling Horizon)** | **Feasible (`45` m, `0` window viols)** | Unsupported | Freezes in-flight operations (`start < current_time_min`), holds unstarted background plates, and splices urgent Raman/LC-MS confirmation |
 
+### 5. Duration Noise and the Hindsight Ceiling (`scripts/bench_duration_noise.py` -> `results/duration_noise.json`)
+
+Realized durations are `max(1, round(d * exp(N(0, sigma))))`. Plans come from CP-SAT (5 s, 4 workers), with 50 seeds per instance. The hindsight reference (`labshift.execution.solve_hindsight`) solves each realized-duration draw from t=0 with soft deadlines, so it bounds what any online policy could reach on the same draw. Zero-window-violation rate at `sigma=0.2`:
+
+| Split | Runs | `rigid` | `status` | `status_gated` | `status_repair` (makespan ratio) | Hindsight (makespan ratio) |
+|---|---:|---:|---:|---:|---|---|
+| `v1_suite_30` | `1500` | `0.5513` | `0.5253` | `0.5407` | `0.8947` (`1.1536`) | `1.0000` (`1.1220`) |
+| `planted_20` | `1000` | `0.0000` | `0.0070` | `0.0060` | `0.1560` (`1.1807`) | `1.0000` (`1.0514`) |
+| `overnight_120` | `50` | `0.0000` | `0.0000` | `0.0000` | `0.0600` (`1.0401`) | `1.0000` (`0.9763`) |
+
+At `sigma=0.2`, every policy still misses `c_zero_window_rate_ge_0_95`, `c_mean_makespan_within_10pct`, and `b_matches_c_zero_window_rate` on both `v1_suite_30` and `planted_20`; only `c_p99_latency_lt_20ms` and `a_breaks_at_least_one_window` hold. The hindsight reference keeps every window on all three splits (0 proven infeasible draws), so the planted gap is in the online policy, not in the instances. On `planted_20` at `sigma=0.2` with 10 seeds, `cpsat_resolve` (0.5 s per replan) reaches a zero-window rate of `0.105`, below `status_repair` on the same runs (`0.165`), and its p99 decision latency is `510.0` ms. That meets the kill criterion (`cpsat_resolve` below `0.35`), so online re-solving does not recover what hindsight shows is available, and the planted criterion should be read relative to the oracle. No policy with p99 latency under 20 ms reaches the `0.5` zero-window target on `planted_20`.
+
 ## 15-Repository Auto-Lab Wire Contract (`autolab-wire/v1`)
 
 `autolab_wire.py` (`REPO_ID = "labshift"`, `LAYER = "L5"`) exposes `process_packet(packet: dict) -> dict` for the 15-repository **[`auto-lab`](https://github.com/yaniguan/auto-lab)** autonomous experimentation pipeline:
