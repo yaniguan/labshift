@@ -328,3 +328,20 @@ def test_lean_file_theorems_pure_english_and_lake_kernel_verification() -> None:
         check=False,
     )
     assert build_proc.returncode == 0, f"lake build failed:\n{build_proc.stdout}\n{build_proc.stderr}"
+
+
+def test_extended_fuzzy_lexicon_v1_alignment() -> None:
+    expected = {
+        "BRIEFLY_SPIN": (2, 5, 10, 15),
+        "BRIEFLY_VORTEX": (2, 5, 10, 20),
+        "DRY_ICE": (-800, -790, -780, -760),
+        "FREEZER_20": (-250, -220, -180, -150),
+        "ULTRA_LOW_80": (-860, -820, -780, -700),
+        "WARM": (300, 350, 420, 500),
+    }
+    for attr, bounds in expected.items():
+        val = getattr(FuzzyLexicon, attr)
+        assert val.wf() is True
+        assert (val.supp_lo, val.core_lo, val.core_hi, val.supp_hi) == bounds
+    assert FuzzyLexicon.OVERNIGHT_CANONICAL_SUPP_HI_S == 64800
+    assert FuzzyLexicon.OVERNIGHT_CANONICAL_SUPP_HI_S == FuzzyLexicon.OVERNIGHT.supp_hi
